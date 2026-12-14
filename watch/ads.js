@@ -37,7 +37,9 @@
         no.addEventListener("click", dismiss);
         actions.append(yes, no);
         tab.appendChild(actions);
-        document.body.appendChild(tab);
+        const footer = document.querySelector(".attribution");
+        if (footer) footer.before(tab);
+        else document.querySelector("main")?.append(tab);
         tab.hidden = false;
     }
 

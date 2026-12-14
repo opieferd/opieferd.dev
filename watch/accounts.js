@@ -178,7 +178,7 @@
         const parts = [];
         if (p) {
             parts.push(`<div class="acc-menu-head">${avatarHTML(p, "sm")}<div><strong>${esc(p.username)}</strong><small>${esc(tierLabel(p))}</small></div></div>`);
-            parts.push(item("profile", "Your profile"), item("watchlist", "Watchlist"), item("customize", "Customize"));
+            parts.push(item("profile", "Your profile"), item("watchlist", "My List"), item("customize", "Customize"));
             parts.push(item("upgrade", "Upgrade"));
         } else {
             parts.push(item("signin", "Sign in"), item("signup", "Create account"));
@@ -340,8 +340,9 @@
 
     async function loadWatchlist() {
         if (!state.user) { state.watchlist = []; return; }
+        const owner = state.user.id;
         const { data } = await sb.from("watchlist").select("media_id,media_type,title,poster_path,added_at").order("added_at", { ascending: false });
-        state.watchlist = data || [];
+        if (state.user?.id === owner) state.watchlist = data || [];
     }
 
     async function refreshAll() {
@@ -363,6 +364,8 @@
         const previousUserId = state.user?.id || null;
         state.user = session ? session.user : null;
         if (previousUserId !== (state.user?.id || null)) {
+            state.watchlist = [];
+            renderWatchlistRail();
             // Synchronous notification only purges local history caches. Database
             // reads still happen after refreshAll, outside the auth callback.
             window.dispatchEvent(new CustomEvent("opie:auth-changed"));
@@ -404,7 +407,7 @@
         const bannerMarkup = self && canBanner
             ? `<button class="acc-banner acc-banner-trigger" type="button" data-act="pick-banner" aria-label="Change profile banner"${banner ? ` style="background-image:url('${esc(banner)}')"` : ""}><span class="acc-image-hint">Change banner</span></button>`
             : `<div class="acc-banner"${banner ? ` style="background-image:url('${esc(banner)}')"` : ""}></div>`;
-        const tabs = self ? [["profile", "Profile"], ["watchlist", "Watchlist"], ["customize", "Customize"], ["roadmap", "Roadmap"]] : [];
+        const tabs = self ? [["profile", "Profile"], ["watchlist", "My List"], ["customize", "Customize"], ["roadmap", "Roadmap"]] : [];
         if (self && p.role === "owner") tabs.push(["owner", "Owner"]);
         if (self && isModerator(p)) tabs.push(["moderator", "Moderator"]);
         if (!tabs.some(([id]) => id === view.tab)) view.tab = "profile";
@@ -460,7 +463,7 @@
 
     /* ----- Watchlist panel ----- */
     function watchlistPanelHTML() {
-        if (!state.watchlist.length) return '<p class="acc-muted">Nothing saved yet. Open a movie or show and tap “Add to watchlist”.</p>';
+        if (!state.watchlist.length) return '<p class="acc-muted">Nothing saved yet. Open a movie or show and tap “+ My List”.</p>';
         return `<div class="acc-wl-grid">${state.watchlist.map((item) => `
             <div class="acc-wl-item">
                 <button class="recommendation-card" type="button" data-act="wl-open" data-id="${item.media_id}" data-type="${esc(item.media_type)}" title="${esc(item.title)}">
@@ -1201,7 +1204,7 @@ if (act === "owner-mod") return run(async () => {
         if (!state.media) { watchlistButton.hidden = true; return; }
         watchlistButton.hidden = false;
         const saved = state.user && isSaved(state.media.type, state.media.id);
-        watchlistButton.textContent = saved ? "✓ In watchlist" : "+ Add to watchlist";
+        watchlistButton.textContent = saved ? "✓ In My List" : "+ My List";
         watchlistButton.classList.toggle("is-saved", Boolean(saved));
     }
     watchlistButton.addEventListener("click", async () => {
@@ -1218,31 +1221,14 @@ if (act === "owner-mod") return run(async () => {
         }
     });
 
-    // Home page rail
-    const anchorForRail = $("#popular-shows-section");
-    const watchlistSection = document.createElement("section");
-    watchlistSection.id = "watchlist-section";
-    watchlistSection.className = "recommendation-section";
-    watchlistSection.hidden = true;
-    watchlistSection.innerHTML = `
-        <div class="section-heading"><div><p class="eyebrow">Saved for later</p><h2>Your watchlist</h2></div></div>
-        <div id="watchlist-results" class="recommendation-grid"></div>`;
-    if (anchorForRail && anchorForRail.parentNode) anchorForRail.parentNode.insertBefore(watchlistSection, anchorForRail);
-
+    // Publish the current account's saved titles for the catalog and My List.
     function renderWatchlistRail() {
-        const grid = $("#watchlist-results");
-        if (!grid) return;
-        watchlistSection.hidden = !state.user || !state.watchlist.length;
-        grid.innerHTML = state.watchlist.map((item) => `
-            <button class="recommendation-card" type="button" data-id="${item.media_id}" data-type="${esc(item.media_type)}" title="${esc(item.title)}">
-                <span class="recommendation-poster">${item.poster_path ? `<img src="${TMDB_POSTER}${esc(item.poster_path)}" alt="" loading="lazy">` : "<span>No poster</span>"}</span>
-                <span class="recommendation-copy"><small>${item.media_type === "tv" ? "Show" : "Movie"}</small><strong>${esc(item.title)}</strong></span>
-            </button>`).join("");
+        const items = state.watchlist.map(item => ({
+            id: Number(item.media_id), type: item.media_type, media_type: item.media_type,
+            title: item.title, poster_path: item.poster_path
+        })).filter(item => Number.isSafeInteger(item.id) && ["movie", "tv"].includes(item.type));
+        window.dispatchEvent(new CustomEvent("watch:list-changed", { detail: items }));
     }
-    watchlistSection.addEventListener("click", (event) => {
-        const card = event.target.closest(".recommendation-card");
-        if (card) window.dispatchEvent(new CustomEvent("watch:open", { detail: { id: Number(card.dataset.id), type: card.dataset.type } }));
-    });
 
     /* =====================================================================
        Supporter wall (home page, above the footer text)
@@ -1450,6 +1436,12 @@ if (act === "owner-mod") return run(async () => {
         getProfile: () => state.profile,
         getUser: () => state.user,
         hasEarlyAccess: () => effTier(state.profile) === "gold",
+        removeTitle: removeFromWatchlist,
+        saveTitle: async media => {
+            if (!state.user) return openAuth("signin");
+            if (!isSaved(media.type, media.id)) await addToWatchlist(media);
+            updateWatchlistButton();
+        },
         isModerator: () => isModerator(state.profile)
     };
     document.documentElement.dataset.accountsReady = "1";

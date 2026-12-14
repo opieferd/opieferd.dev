@@ -33,7 +33,7 @@
     <link rel="stylesheet" href="../../subpage-enhancements.css?v=202610230052">
     <link rel="stylesheet" href="../watch-2026.css">
 </head>
-    
+
 <body data-page="categories">
     <div class="watch-app-layout">
         <aside class="watch-sidebar" id="watch-sidebar" aria-label="Watch navigation">
@@ -60,77 +60,8 @@
                 </a>
             </div>
 
-            <nav class="sidebar-nav" aria-label="Main menu">
-                <span class="sidebar-section-label">Browse</span>
-                
-                <a href="../" class="sidebar-nav-item" data-nav="home">
-                    <svg class="sidebar-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                    </svg>
-                    <span class="sidebar-label">Home</span>
-                </a>
-
-                <a href="../search/" class="sidebar-nav-item" data-nav="search">
-                    <svg class="sidebar-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    <span class="sidebar-label">Search</span>
-                </a>
-
-                <a href="../movies/" class="sidebar-nav-item" data-nav="movies">
-                    <svg class="sidebar-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
-                        <line x1="7" y1="2" x2="7" y2="22"></line>
-                        <line x1="17" y1="2" x2="17" y2="22"></line>
-                        <line x1="2" y1="12" x2="22" y2="12"></line>
-                        <line x1="2" y1="7" x2="7" y2="7"></line>
-                        <line x1="2" y1="17" x2="7" y2="17"></line>
-                        <line x1="17" y1="17" x2="22" y2="17"></line>
-                        <line x1="17" y1="7" x2="22" y2="7"></line>
-                    </svg>
-                    <span class="sidebar-label">Movies</span>
-                </a>
-
-                <a href="../tv/" class="sidebar-nav-item" data-nav="tv">
-                    <svg class="sidebar-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect>
-                        <polyline points="17 2 12 7 7 2"></polyline>
-                    </svg>
-                    <span class="sidebar-label">TV Shows</span>
-                </a>
-
-                <a href="../trending/" class="sidebar-nav-item" data-nav="trending">
-                    <svg class="sidebar-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
-                        <polyline points="17 6 23 6 23 12"></polyline>
-                    </svg>
-                    <span class="sidebar-label">Trending</span>
-                </a>
-
-                <a href="./" class="sidebar-nav-item active" data-nav="categories" aria-current="page">
-                    <svg class="sidebar-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="14" width="7" height="7"></rect>
-                        <rect x="3" y="14" width="7" height="7"></rect>
-                    </svg>
-                    <span class="sidebar-label">By Category</span>
-                </a>
-            
-                <a href="../upgrade/" class="sidebar-nav-item" data-nav="upgrade">
-                    <svg class="sidebar-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                    </svg>
-                    <span class="sidebar-label">Upgrade</span>
-                </a>
-
-                <!-- <a href="../party/" class="sidebar-nav-item" data-nav="party">
-                    <svg class="sidebar-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                    <span class="sidebar-label">Watch Parties</span> -->
-                </a>
-            </nav>
+            <nav class="sidebar-nav" aria-label="Main menu"></nav>
+            <script src="../navigation.js?v=20261213"></script>
 
             <div class="sidebar-footer">
                 <button id="sidebar-settings-btn" class="sidebar-footer-btn" type="button" title="Content rating settings">
@@ -145,32 +76,20 @@
 
         <div class="watch-main-content">
             <main class="watching-page">
-                <aside id="donation-banner" class="donation-banner" aria-labelledby="donation-title" hidden>
-                    <div class="donation-copy">
-                        <p class="eyebrow">Support OPwatch</p>
-                        <p id="donation-title" class="donation-title">Servers are expensive. Donations are optional and help keep OPwatch running.</p>
-                        <div class="donation-progress" role="progressbar" aria-label="Monthly server fund" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                            <span class="donation-progress-fill"></span>
-                        </div>
-                        <p class="donation-progress-label"><span id="donation-raised">$0</span> of <span id="donation-goal">$0</span> raised in <span id="donation-month">this month</span></p>
-                    </div>
-                    <div class="donation-actions">
-                        <a id="donation-link" class="secondary-button" href="../upgrade/#btc">Donate <span aria-hidden="true">♥</span></a>
-                        <button id="dismiss-donation" class="icon-button" type="button" aria-label="Dismiss donation banner" title="Dismiss">×</button>
-                    </div>
-                </aside>
-                <header class="page-header">
-                    <p class="eyebrow">opieferd.dev / watch / categories</p>
-                    <h1>By Category<span class="title-mark"></span></h1>
-                    <p class="intro">Browse titles by category</p>
+
+                <header class="page-header" style="padding:1rem 3rem 1rem 0">
+                    <p class="eyebrow">OPwatch</p>
+                    <h1 class="home-heading">Genres</h1>
                 </header>
 
-                <div class="filter-tabs-row" role="tablist" aria-label="Category type selection">
+                <div class="filter-tabs-row" role="group" aria-label="Category type selection">
                     <button class="filter-tab category-type-tab active" type="button" data-type="movie">Movies</button>
                     <button class="filter-tab category-type-tab" type="button" data-type="tv">TV Shows</button>
                 </div>
 
                 <div id="category-pills" class="category-pills-grid" role="group" aria-label="Available genres"></div>
+
+                <p id="search-message" class="eyebrow" role="status"></p>
 
                 <section id="player-section" class="player-section card" aria-labelledby="player-heading" hidden>
                     <div class="section-heading player-heading">
@@ -228,11 +147,26 @@
                         <h2 id="category-results-heading">Popular Titles</h2>
                     </div>
                 </div>
-                <div id="category-results-grid" class="media-display-grid"></div>
+                <div id="category-results-grid" class="media-display-grid" style="grid-template-columns:repeat(auto-fill,minmax(min(42%, 165px),1fr))"></div>
                 <p id="category-status" class="form-message" style="text-align:center;"></p>
                 <div class="load-more-container">
                     <button id="load-more-category" class="primary-button" type="button">Load more in this category</button>
                 </div>
+
+                <aside id="donation-banner" class="donation-banner" aria-labelledby="donation-title" hidden>
+                    <div class="donation-copy">
+                        <p class="eyebrow">Support OPwatch</p>
+                        <p id="donation-title" class="donation-title">Servers are expensive. Donations are optional and help keep OPwatch running.</p>
+                        <div class="donation-progress" role="progressbar" aria-label="Monthly server fund" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                            <span class="donation-progress-fill"></span>
+                        </div>
+                        <p class="donation-progress-label"><span id="donation-raised">$0</span> of <span id="donation-goal">$0</span> raised in <span id="donation-month">this month</span></p>
+                    </div>
+                    <div class="donation-actions">
+                        <a id="donation-link" class="secondary-button" href="../upgrade/#btc">Donate <span aria-hidden="true">♥</span></a>
+                        <button id="dismiss-donation" class="icon-button" type="button" aria-label="Dismiss donation banner" title="Dismiss">×</button>
+                    </div>
+                </aside>
 
                 <p class="attribution">Powered by <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a>. DMCA Disclaimer: The third-party providers are content aggregators that scrape publicly available sources.</p>
             </main>
@@ -242,10 +176,11 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../discord-presence.js?v=20261105"></script>
     <script src="../history-store.js?v=20261106-account-recovery"></script>
-    <script src="../watching.js?v=20261106-account-recovery"></script>
-    <script src="../accounts.js?v=20261105-sql-cleanup"></script>
+    <script src="../discovery.js?v=20261213"></script>
+    <script src="../watching.js?v=20261213"></script>
+    <script src="../accounts.js?v=20261213"></script>
     <script src="../donationslive.js?v=202610230052"></script>
-    <script src="../ads.js?v=202610230052"></script>
+    <script src="../ads.js?v=20261213"></script>
 </body>
 </html>
 

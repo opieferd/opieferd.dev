@@ -81,21 +81,23 @@
     const malSelect = document.getElementById("mal-select");
     const historySection = document.getElementById("history-section");
     const history = document.getElementById("history");
-    const popularShowsResults = document.getElementById("popular-shows-results");
-    const popularMoviesResults = document.getElementById("popular-movies-results");
-    const recommendedSection = document.getElementById("recommended-section");
-    const recommendedHeading = document.getElementById("recommended-heading");
-    const recommendedResults = document.getElementById("recommended-results");
+    const pageType = document.body.dataset.page || "home";
+    const listView = pageType === "home" && new URLSearchParams(location.search).get("view") === "list";
+    const recommendedSection = document.getElementById("discovery");
+    const watchlistSection = document.getElementById("watchlist-section");
+    let savedTitles = [];
+    let listVersion = 0;
+    let historyVersion = 0;
+    let searchTimer;
     const clearHistory = document.getElementById("clear-history");
     const saveHistoryPrompt = document.getElementById("save-history-prompt");
     const saveHistoryButton = document.getElementById("save-history-button");
     const saveAccountHistoryButton = document.getElementById("save-account-history-button");
     const historySaveStatus = document.getElementById("history-save-status");
     const historySyncStatus = document.getElementById("history-sync-status");
-    const disclaimer = document.getElementById("vidrock-disclaimer");
-    const closeDisclaimer = document.getElementById("close-disclaimer");
 
     let searchType = "multi";
+    let playerOrigin = null;
     let activeMedia = null;
     let activeMediaType = null;
     let historyEnabled = false;
@@ -104,7 +106,6 @@
     let historyPromptDismissed = false;
     let activeProviderId = PROVIDERS[0].id;
     let activePlayback = { currentTime: 0, duration: 0 };
-    let recommendationsTimer = null;
     let searchRequestId = 0;
     let audioMode = "default";
     let malOverride = null;
@@ -152,7 +153,7 @@
 
     const year = (date) => date ? String(date).slice(0, 4) : "—";
     const mediaTitle = (item) => item.title || item.name || "Untitled";
-    const mediaType = (item) => item.media_type || searchType;
+    const mediaType = (item) => item.media_type || item.type || searchType;
     const activeProvider = () => PROVIDERS.find((provider) => provider.id === activeProviderId) || PROVIDERS[0];
 
     const isAnime = () => Boolean(activeMedia
@@ -407,14 +408,26 @@
 
     function renderHistory() {
         if (!history || !historySection) return;
-        const items = readHistory();
-        historySection.hidden = !historyEnabled;
+        const run = ++historyVersion;
+        const entries = readHistory().map(item => ({ ...item, media_type: item.type }));
+        historySection.hidden = !entries.length && !historyStore?.error;
+        if (!entries.length || maxRating) history.replaceChildren();
+        filterByCertification(entries).then(items => {
+            if (run !== historyVersion) return;
+            historySection.hidden = !items.length && !historyStore?.error;
+            clearHistory.hidden = !items.length;
+            document.getElementById("expand-history").hidden = items.length < 2;
+            renderHistoryCards(items);
+        });
+    }
+
+    function renderHistoryCards(items) {
         history.innerHTML = items.length ? items.map((item) => {
             const poster = item.poster_path ? `${IMAGE_BASE}${item.poster_path}` : "";
-            const episode = item.type === "tv" && item.season ? `S${item.season} · E${item.episode}` : "Movie";
+            const episode = item.type === "tv" && item.season ? `S${Number(item.season)} · E${Number(item.episode)}` : "Movie";
             const progress = item.progress ? formatProgress(item.progress) : "";
-            return `<button class="history-card" type="button" title="${escapeHtml(item.title)}" data-id="${item.id}" data-type="${item.type}" data-season="${item.season || ""}" data-episode="${item.episode || ""}">
-                ${poster ? `<img class="history-poster" src="${poster}" alt="" loading="lazy">` : "<span class=\"history-poster history-poster-placeholder\">No poster</span>"}
+            return `<button class="history-card" style="flex:0 0 9rem;scroll-snap-align:start" type="button" title="${escapeHtml(item.title)}" data-id="${item.id}" data-type="${item.type}" data-season="${Number(item.season) || ""}" data-episode="${Number(item.episode) || ""}">
+                ${poster ? `<img class="history-poster" src="${escapeHtml(poster)}" alt="" loading="lazy">` : "<span class=\"history-poster history-poster-placeholder\">No poster</span>"}
                 <span class="history-copy"><small>${episode}${progress ? ` · ${progress}` : ""}</small><strong>${escapeHtml(item.title)}</strong></span>
             </button>`;
         }).join("") : "<p class=\"history-empty\">Anything you play will show up here.</p>";
@@ -429,10 +442,89 @@
         loadRecommendations();
     }
 
-    function scheduleRecommendationsRefresh() {
-        clearTimeout(recommendationsTimer);
-        recommendationsTimer = setTimeout(loadRecommendations, 500);
+    async function requestTitles(path, kind, page = 1) {
+        const url = new URL(`${TMDB_API}/${path}`);
+        url.searchParams.set("api_key", TMDB_KEY);
+        url.searchParams.set("language", "en-US");
+        url.searchParams.set("include_adult", "false");
+        url.searchParams.set("page", page);
+        const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+        if (!response.ok) throw new Error(`Catalog unavailable (${response.status})`);
+        const data = await response.json();
+        return (data.results || []).map(item => ({ ...item, media_type: kind || item.media_type }))
+            .filter(WatchDiscovery.eligible);
     }
+
+    const discovery = WatchDiscovery.create({
+        page: pageType, request: requestTitles, filter: filterByCertification, card: mediaCardMarkup,
+        play: openMedia, escape: escapeHtml, title: mediaTitle
+    });
+
+    function loadRecommendations() {
+        if (!recommendedSection || listView || recommendedSection.hidden) return;
+        discovery.refresh(readHistory(), savedTitles, [maxRating, includeUnrated]);
+    }
+
+    async function renderSavedTitles() {
+        if (!watchlistSection) return;
+        const run = ++listVersion;
+        const grid = document.getElementById("watchlist-results");
+        const status = document.getElementById("list-status");
+        const signIn = document.getElementById("list-sign-in");
+        const account = window.OpieAccount;
+        const signedIn = account?.isSignedIn();
+        grid.replaceChildren();
+        watchlistSection.hidden = !listView && !savedTitles.length;
+        signIn.hidden = !listView || !account || signedIn;
+        signIn.onclick = () => account.openAuth("signin");
+        document.getElementById("all-saved").hidden = listView;
+        if (listView) {
+            document.getElementById("watchlist-heading").textContent = "Saved for later";
+            grid.className = "media-display-grid";
+            grid.style.gridTemplateColumns = "repeat(auto-fill,minmax(min(42%, 165px),1fr))";
+        }
+        status.textContent = "";
+        const visible = await filterByCertification(savedTitles);
+        if (run !== listVersion) return;
+        watchlistSection.hidden = !listView && !visible.length;
+        if (!visible.length) {
+            status.textContent = !account ? "Account features are unavailable. Reload to try again."
+                : !signedIn ? "Sign in to save movies and shows across devices."
+                : savedTitles.length ? "No saved titles match your rating settings."
+                : "Choose + My List on a featured title or in the player to save it here.";
+            return;
+        }
+        grid.innerHTML = (listView ? visible : visible.slice(0, 12)).map(item => {
+            const card = mediaCardMarkup(item);
+            if (!listView) return card;
+            return `<div style="display:grid;gap:.5rem;grid-template-rows:1fr auto;min-width:0">
+                ${card}
+                <button type="button" class="text-button" data-remove="${item.id}" data-type="${item.type}"
+                    aria-label="Remove ${escapeHtml(item.title)} from My List">Remove</button>
+            </div>`;
+        }).join("");
+        grid.onclick = async event => {
+            const remove = event.target.closest("[data-remove]");
+            if (remove) {
+                remove.disabled = true;
+                try {
+                    await account.removeTitle(remove.dataset.type, Number(remove.dataset.remove));
+                } catch {
+                    remove.disabled = false;
+                    status.textContent = "Couldn’t remove that title. Please try again.";
+                }
+                return;
+            }
+            const button = event.target.closest(".recommendation-card");
+            if (button) openMedia(Number(button.dataset.id), button.dataset.type);
+        };
+    }
+
+    window.addEventListener("watch:list-changed", event => {
+        savedTitles = event.detail;
+        renderSavedTitles();
+        loadRecommendations();
+    });
 
     function saveCurrentMedia(season = 0, episode = 0, progress = activePlayback) {
         if (!historyEnabled || !activeMedia) return;
@@ -539,7 +631,7 @@
 
     async function filterByCertification(items) {
         console.log("[watch] filterByCertification called", { itemCount: items.length, maxRating, includeUnrated });
-        if (!maxRating || !items.length) { console.log("[watch] filterByCertification: returning all items (no limit or empty)"); return items; }
+        if (!maxRating || !items.length) return items;
         const ranks = [];
         for (let index = 0; index < items.length; index += 10) {
             const chunk = items.slice(index, index + 10);
@@ -551,6 +643,7 @@
     }
 
     async function search() {
+        clearTimeout(searchTimer);
         if (!searchInput) return;
         const query = searchInput.value.trim();
         if (!query) return;
@@ -598,8 +691,8 @@
             const type = mediaType(item);
             const poster = item.poster_path ? `${IMAGE_BASE}${item.poster_path}` : "";
             return `<button class="result-card" type="button" data-id="${item.id}" data-type="${type}">
-                <span class="poster">${poster ? `<img src="${poster}" alt="" loading="lazy">` : "<span class=\"poster-placeholder\">No poster</span>"}</span>
-                <span class="result-copy"><span class="result-type">${type === "tv" ? "Show" : "Movie"} · ${year(item.release_date || item.first_air_date)}</span><strong>${escapeHtml(title)}</strong><span class="result-overview">${escapeHtml(item.overview || "No description available.")}</span></span>
+                <span class="poster">${poster ? `<img src="${escapeHtml(poster)}" alt="" loading="lazy">` : "<span class=\"poster-placeholder\">No poster</span>"}</span>
+                <span class="result-copy"><span class="result-type">${type === "tv" ? "Show" : "Movie"} · ${escapeHtml(year(item.release_date || item.first_air_date))}</span><strong>${escapeHtml(title)}</strong><span class="result-overview">${escapeHtml(item.overview || "No description available.")}</span></span>
             </button>`;
         }).join("");
         resultsSection.hidden = false;
@@ -613,191 +706,16 @@
         const rankBadge = options.rank ? `<span class="rank-badge ${options.rank <= 3 ? "top-three" : ""}">${options.rank}</span>` : "";
         return `<button class="recommendation-card ${options.rank ? "ranked-card" : ""}" type="button" title="${escapeHtml(title)}" data-id="${item.id}" data-type="${type}">
                 ${rankBadge}
-                <span class="recommendation-poster">${poster ? `<img src="${poster}" alt="" loading="lazy">` : "<span>No poster</span>"}</span>
-                <span class="recommendation-copy"><small>${type === "tv" ? "Show" : "Movie"} · ${year(item.release_date || item.first_air_date)}</small><strong>${escapeHtml(title)}</strong></span>
+                <span class="recommendation-poster">${poster ? `<img src="${escapeHtml(poster)}" alt="" loading="lazy">` : "<span>No poster</span>"}</span>
+                <span class="recommendation-copy"><small>${type === "tv" ? "Show" : "Movie"}${item.release_date || item.first_air_date ? " · " + escapeHtml(year(item.release_date || item.first_air_date)) : ""}</small><strong>${escapeHtml(title)}</strong></span>
             </button>`;
     }
 
-    async function renderRecommendationCards(container, items, emptyMessage) {
-        console.log("[watch] renderRecommendationCards called", { containerId: container.id, inputCount: items.length, emptyMessage });
-        if (!container) return;
-        const token = (container._renderToken = (container._renderToken || 0) + 1);
-        const hadItems = items.length > 0;
-        items = await filterByCertification(items);
-        console.log("[watch] renderRecommendationCards: after filterByCertification", { hadItems, afterFilterCount: items.length, token });
-        if (token !== container._renderToken) return;
-        if (!items.length) {
-            container.innerHTML = `<p class="recommendation-message">${hadItems ? "Nothing here matches your rating setting." : emptyMessage}</p>`;
-            console.log("[watch] renderRecommendationCards: showing empty message");
-            return;
-        }
-        const uniqueItems = [...new Map(items.map((item) => [`${mediaType(item)}:${item.id}`, item])).values()];
-        container.innerHTML = uniqueItems.map((item) => mediaCardMarkup(item)).join("");
-        console.log("[watch] renderRecommendationCards: rendered", uniqueItems.length, "cards");
-        container.onclick = (event) => {
-            const card = event.target.closest(".recommendation-card");
-            if (!card || card.getAttribute("aria-hidden") === "true") return;
-            openMedia(Number(card.dataset.id), card.dataset.type);
-        };
-        try {
-            setupInfiniteRail(container);
-        } catch (error) {
-            console.error("[watch] setupInfiniteRail error:", error);
-        }
-    }
-
-    function setupInfiniteRail(container) {
-        if (!container) return;
-        if (container._railScroll) {
-            container.removeEventListener("scroll", container._railScroll);
-            container._railScroll = null;
-        }
-        const cards = [...container.querySelectorAll(".recommendation-card")];
-        if (cards.length < 2) return;
-        const fragmentBefore = document.createDocumentFragment();
-        const fragmentAfter = document.createDocumentFragment();
-        cards.forEach((card) => {
-            const before = card.cloneNode(true);
-            const after = card.cloneNode(true);
-            before.setAttribute("aria-hidden", "true");
-            after.setAttribute("aria-hidden", "true");
-            fragmentBefore.appendChild(before);
-            fragmentAfter.appendChild(after);
-        });
-        container.prepend(fragmentBefore);
-        container.append(fragmentAfter);
-        const setWidth = cards.reduce((width, card) => width + card.getBoundingClientRect().width, 0) +
-            (cards.length - 1) * parseFloat(getComputedStyle(container).gap);
-        container.scrollLeft = setWidth;
-        let adjusting = false;
-        container._railScroll = () => {
-            if (adjusting || setWidth <= 0) return;
-            if (container.scrollLeft < setWidth * .5) {
-                adjusting = true;
-                container.scrollLeft += setWidth;
-                requestAnimationFrame(() => { adjusting = false; });
-            } else if (container.scrollLeft > setWidth * 1.5) {
-                adjusting = true;
-                container.scrollLeft -= setWidth;
-                requestAnimationFrame(() => { adjusting = false; });
-            }
-        };
-        container.addEventListener("scroll", container._railScroll, { passive: true });
-    }
-
-    async function loadPopularShows() {
-        console.log("[watch] loadPopularShows called");
-        if (!popularShowsResults) { console.log("[watch] loadPopularShows: popularShowsResults element missing"); return; }
-        try {
-            console.log("[watch] loadPopularShows: fetching from TMDB");
-            const responses = await Promise.all([1, 2, 3].map((page) =>
-                fetch(`${TMDB_API}/trending/tv/week?api_key=${TMDB_KEY}&language=en-US&page=${page}`)
-            ));
-            console.log("[watch] loadPopularShows: responses", responses.map(r => r.ok));
-            if (responses.some((response) => !response.ok)) throw new Error("Popular shows request failed");
-            const pages = await Promise.all(responses.map((response) => response.json()));
-            const shows = pages.flatMap((data) => data.results || [])
-                .filter((item) => item.name || item.first_air_date)
-                .map((item) => ({ ...item, media_type: "tv" }))
-                .slice(0, 30);
-            console.log("[watch] loadPopularShows: rendering", shows.length, "shows");
-            await renderRecommendationCards(popularShowsResults, shows, "Popular shows are taking a break. Try searching instead.");
-            await loadPopularMovies();
-        } catch (error) {
-            console.error("[watch] loadPopularShows error:", error);
-            renderRecommendationCards(popularShowsResults, [], "Popular shows are unavailable right now.");
-        }
-    }
-
-    async function loadPopularMovies() {
-        console.log("[watch] loadPopularMovies called");
-        if (!popularMoviesResults) { console.log("[watch] loadPopularMovies: popularMoviesResults element missing"); return; }
-        try {
-            console.log("[watch] loadPopularMovies: fetching from TMDB");
-            const responses = await Promise.all([1, 2, 3].map((page) =>
-                fetch(`${TMDB_API}/trending/movie/week?api_key=${TMDB_KEY}&language=en-US&page=${page}`)
-            ));
-            console.log("[watch] loadPopularMovies: responses", responses.map(r => r.ok));
-            if (responses.some((response) => !response.ok)) throw new Error("Popular movies request failed");
-            const pages = await Promise.all(responses.map((response) => response.json()));
-            const movies = pages.flatMap((data) => data.results || [])
-                .filter((item) => item.title || item.release_date)
-                .map((item) => ({ ...item, media_type: "movie" }))
-                .slice(0, 30);
-            console.log("[watch] loadPopularMovies: rendering", movies.length, "movies");
-            await renderRecommendationCards(popularMoviesResults, movies, "Popular movies are taking a break. Try searching instead.");
-        } catch (error) {
-            console.error("[watch] loadPopularMovies error:", error);
-            renderRecommendationCards(popularMoviesResults, [], "Popular movies are unavailable right now.");
-        }
-    }
-
-    async function loadSearchTrendingRecommendations() {
-        if (!recommendedSection || !recommendedResults) return;
-        try {
-            const response = await fetch(`${TMDB_API}/trending/all/week?api_key=${TMDB_KEY}&language=en-US&page=1`);
-            if (!response.ok) throw new Error("Trending recommendations failed");
-            const data = await response.json();
-            const items = (data.results || [])
-                .filter((item) => (item.title || item.name) && item.poster_path)
-                .slice(0, 24);
-            recommendedSection.hidden = false;
-            if (recommendedHeading) recommendedHeading.textContent = "You might like";
-            renderRecommendationCards(recommendedResults, items, "Search for any movie or show to begin.");
-        } catch (error) {
-            console.error(error);
-            recommendedSection.hidden = true;
-        }
-    }
-
-    async function loadRecommendations() {
-        if (!recommendedSection || !recommendedResults) return;
-        const savedShows = historyEnabled ? readHistory().filter((item) => item.type === "tv").slice(0, 5) : [];
-        if (!savedShows.length) {
-            if (pageType === "search") {
-                loadSearchTrendingRecommendations();
-            } else {
-                recommendedSection.hidden = true;
-            }
-            return;
-        }
-        try {
-            const responses = await Promise.all(savedShows.map(async (item) => {
-                const response = await fetch(`${TMDB_API}/tv/${item.id}/recommendations?api_key=${TMDB_KEY}&language=en-US&page=1`);
-                if (!response.ok) throw new Error(`Recommendations failed (${response.status})`);
-                return response.json();
-            }));
-            const savedIds = new Set(savedShows.map((item) => item.id));
-            const recommendations = [];
-            const seenIds = new Set();
-            responses.flatMap((data) => data.results || []).forEach((item) => {
-                if (item.media_type && item.media_type !== "tv") return;
-                if (savedIds.has(item.id) || seenIds.has(item.id)) return;
-                seenIds.add(item.id);
-                recommendations.push({ ...item, media_type: "tv" });
-            });
-            if (!recommendations.length) {
-                if (pageType === "search") {
-                    loadSearchTrendingRecommendations();
-                } else {
-                    recommendedSection.hidden = true;
-                }
-                return;
-            }
-            recommendedSection.hidden = false;
-            if (recommendedHeading) recommendedHeading.textContent = "You might like";
-            renderRecommendationCards(recommendedResults, recommendations.slice(0, 30), "Watch a few shows and I’ll find more recommendations.");
-        } catch (error) {
-            console.error(error);
-            if (pageType === "search") {
-                loadSearchTrendingRecommendations();
-            } else {
-                recommendedSection.hidden = true;
-            }
-        }
-    }
-
     async function openMedia(id, type, preferredSeason, preferredEpisode) {
+        if (!playerSection?.contains(document.activeElement)) playerOrigin = document.activeElement;
+        const saved = readHistory().find(item => Number(item.id) === id && item.type === type);
+        preferredSeason ??= saved?.season;
+        preferredEpisode ??= saved?.episode;
         const requestId = ++mediaRequestId;
         playerRequestId += 1;
         console.log("[watch] openMedia called", { id, type, preferredSeason, preferredEpisode });
@@ -820,6 +738,7 @@
             renderAudioControls();
             if (playerSection) {
                 playerSection.hidden = false;
+                if (saveHistoryPrompt && !historyEnabled) playerSection.after(saveHistoryPrompt);
                 if (playerHeading) playerHeading.textContent = mediaTitle(activeMedia);
                 if (playerMeta) playerMeta.textContent = `${type === "tv" ? "Show" : "Movie"} · ${year(activeMedia.release_date || activeMedia.first_air_date)} · ${activeMedia.overview || "Ready when you are"}`;
             }
@@ -832,7 +751,10 @@
                 updatePlayer();
                 saveCurrentMedia();
             }
-            if (playerSection) playerSection.scrollIntoView({ behavior: "smooth", block: "start" });
+            if (playerSection) {
+                closePlayer?.focus({ preventScroll: true });
+                playerSection.scrollIntoView({ behavior: "instant", block: "start" });
+            }
             if (searchMessage) searchMessage.textContent = "";
             console.log("[watch] openMedia: complete, playerSection.hidden =", playerSection ? playerSection.hidden : "N/A");
         } catch (error) {
@@ -1042,6 +964,9 @@
 
         searchInput.addEventListener("input", () => {
             clearSearchButton.hidden = !searchInput.value;
+            clearTimeout(searchTimer);
+            searchRequestId++;
+            if (searchInput.value.trim()) searchTimer = setTimeout(search, 320);
             if (!searchInput.value.trim() && pageType === "search") {
                 searchRequestId += 1;
                 if (resultsSection) resultsSection.hidden = true;
@@ -1050,10 +975,12 @@
                 if (searchMessage) searchMessage.textContent = "";
                 if (resultsHeading) resultsHeading.textContent = "What sounds good?";
                 if (recommendedSection) recommendedSection.hidden = false;
+                loadRecommendations();
             }
         });
 
         clearSearchButton.addEventListener("click", () => {
+            clearTimeout(searchTimer);
             searchInput.value = "";
             const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
             if (reduceMotion) {
@@ -1074,6 +1001,7 @@
             if (searchMessage) searchMessage.textContent = "";
             if (resultsHeading) resultsHeading.textContent = "What sounds good?";
             if (recommendedSection) recommendedSection.hidden = false;
+            loadRecommendations();
             resetGenreResults();
             searchInput.focus();
         });
@@ -1233,40 +1161,14 @@
         } catch (error) {
             console.error(error);
         }
-        // Refresh current page content
-        const pType = document.body.dataset.page || "home";
-        if (pType === "home") {
-            loadPopularShows();
-            loadRecommendations();
-        } else if (pType === "movies") {
-            loadMovies();
-        } else if (pType === "tv") {
-            loadTv();
-        } else if (pType === "trending") {
-            loadTrending();
-        } else if (pType === "categories" && activeCategoryGenre) {
-            loadCategoryTitles(activeCategoryType, activeCategoryGenre);
-        } else if (searchInput && searchInput.value.trim()) {
-            search();
-        }
+        renderHistory();
+        renderSavedTitles();
+        if (pageType === "movies" || pageType === "tv") loadCatalog();
+        else if (pageType === "trending") loadTrending();
+        else if (pageType === "categories") loadCategoryTitles(activeCategoryType, activeCategoryGenre);
+        else if (searchInput?.value.trim()) search();
+        else loadRecommendations();
     });
-
-    // Subdomain & Base URL Normalization
-    function normalizeSubdomainNavigation() {
-        if (window.location.hostname.startsWith("watch.")) {
-            document.querySelectorAll(".sidebar-nav-item").forEach((item) => {
-                const nav = item.dataset.nav;
-                if (nav === "home") item.href = "/";
-                else if (nav === "upgrade") item.href = "/upgrade/";
-                else if (nav) item.href = `/${nav}/`;
-            });
-            const brandLink = document.querySelector(".brand-link");
-            if (brandLink) brandLink.href = "/";
-            const backLink = document.querySelector(".sidebar-back-link");
-            if (backLink) backLink.href = "https://opieferd.dev";
-        }
-    }
-    normalizeSubdomainNavigation();
 
     // Sidebar Collapse/Expand Toggle
     const sidebarToggleBtn = document.getElementById("sidebar-toggle-btn");
@@ -1359,8 +1261,13 @@
             void historyStore?.flush();
             mediaRequestId += 1;
             window.OpwatchDiscord?.clear();
-            if (player) player.src = "";
+            if (player) player.removeAttribute("src");
             playerSection.hidden = true;
+            if (saveHistoryPrompt) document.getElementById("top-picks").after(saveHistoryPrompt);
+            const origin = playerOrigin?.isConnected && playerOrigin !== document.body
+                ? playerOrigin : document.getElementById("feature-play") || searchInput;
+            origin?.focus({ preventScroll: true });
+            origin?.scrollIntoView({ block: "center", behavior: "instant" });
             activeMedia = null;
             activeMediaType = null;
             window.dispatchEvent(new CustomEvent("watch:media-closed"));
@@ -1391,7 +1298,7 @@
                 historyEnabled = store.enabled;
                 renderHistoryOptions();
                 renderHistory();
-                scheduleRecommendationsRefresh();
+                loadRecommendations();
             }
         });
         historyEnabled = historyStore.enabled;
@@ -1425,7 +1332,7 @@
         else void syncHistoryAccount(true);
     });
     window.addEventListener("storage", (event) => {
-        if (historyStore?.mode === "browser" && event.key === "watch-history") renderHistory();
+        if (historyStore?.mode === "browser" && event.key === "watch-history") updateSessionView();
     });
     void syncHistoryAccount();
 
@@ -1485,72 +1392,33 @@
 
     renderServerList();
 
-    // Dynamic announcement modal. The database controls title, text, audience and enabled state.
-    if (disclaimer && closeDisclaimer) {
-        const disclaimerHeading = document.getElementById("disclaimer-heading");
-        const disclaimerBody = document.getElementById("disclaimer-body");
-        let announcementQueue = [];
-        let announcementIndex = 0;
-        let announcementsStarted = false;
-
-        function fallbackAnnouncements(isGold) {
-            return isGold
-                ? [{ title: "Update Version 1.7 — EXPERIMENTAL", body: "Hai Gold members! Thank you for your support! Try the experimental watch-party feature at /watch/party/. This is incomplete, so expect bugs." }]
-                : [{ title: "Update Version 1.6", body: "Hai everyone! Huge update! I added accounts and profile editing, as well as commenting. Have fun neets!" }];
-        }
-
-        // Render Markdown-style links safely. Announcement text is user-editable in the
-        // owner panel, so escape all text and only create links for valid HTTP(S) URLs.
-        function renderAnnouncementBody(value) {
-            // Announcement bodies are authored by the site owner in the restricted admin panel.
-            // Preserve raw HTML and also convert Markdown-style links into clickable anchors.
-            return String(value || "").replace(
-                /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)/g,
-                '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
-            );
-        }
-        function showNextAnnouncement() {
-            if (announcementIndex >= announcementQueue.length) return;
-            const item = announcementQueue[announcementIndex];
-            if (disclaimerHeading) disclaimerHeading.textContent = item.title;
-            if (disclaimerBody) disclaimerBody.innerHTML = renderAnnouncementBody(item.body);
-            if (!disclaimer.open) disclaimer.showModal();
-        }
-
-        closeDisclaimer.addEventListener("click", () => {
-            disclaimer.close();
-            announcementIndex += 1;
-            window.setTimeout(showNextAnnouncement, 0);
+    // Keep account-specific updates available without interrupting browsing.
+    const announcements = document.getElementById("announcements");
+    if (announcements) {
+        let revision = 0;
+        window.addEventListener("opie:auth-changed", () => {
+            revision++;
+            announcements.hidden = true;
+            document.getElementById("announcement-content").replaceChildren();
         });
-
-        async function loadAndShowAnnouncements() {
-            if (announcementsStarted) return;
-            announcementsStarted = true;
+        window.addEventListener("opie:account-ready", async () => {
+            const run = ++revision;
             const account = window.OpieAccount;
-            const isGold = Boolean(account && account.isSignedIn && account.isSignedIn()
-                && account.hasEarlyAccess && account.hasEarlyAccess());
-            try {
-                const client = account && account.client;
-                if (!client) throw new Error("Account client is not ready");
-                const { data, error } = await client.from("announcements")
-                    .select("id,title,body,show_normal,show_gold")
-                    .eq("enabled", true)
-                    .order("updated_at", { ascending: false });
-                if (error) throw error;
-                announcementQueue = (data || []).filter((item) => isGold ? item.show_gold : item.show_normal);
-            } catch (error) {
-                console.info("[announcements] Using built-in fallback notice until announcements are configured.", error);
-                announcementQueue = fallbackAnnouncements(isGold);
-            }
-            announcementIndex = 0;
-            showNextAnnouncement();
-        }
-
-        window.addEventListener("opie:account-ready", loadAndShowAnnouncements);
-        if (document.documentElement.dataset.accountsReady === "1") loadAndShowAnnouncements();
-        window.setTimeout(() => {
-            if (!announcementsStarted) loadAndShowAnnouncements();
-        }, 1800);
+            const isGold = account.hasEarlyAccess();
+            const { data, error } = await account.client.from("announcements")
+                .select("id,title,body,show_normal,show_gold").eq("enabled", true)
+                .order("updated_at", { ascending: false });
+            if (error || run !== revision) return;
+            const items = (data || []).filter(item => isGold ? item.show_gold : item.show_normal);
+            const content = document.getElementById("announcement-content");
+            content.innerHTML = items.map(item => {
+                const body = String(item.body || "").replace(
+                    /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)/g,
+                    '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+                return `<h2>${escapeHtml(item.title)}</h2><div>${body}</div>`;
+            }).join("");
+            announcements.hidden = !items.length;
+        });
     }
 
     // -------------------------------------------------------------
@@ -1618,113 +1486,55 @@ async function getLiveRaised()
     // -------------------------------------------------------------
     // Page Initializers: Movies, TV, Trending, Categories, Search
     // -------------------------------------------------------------
-    let moviesPage = 1;
-    let moviesFilter = "popular";
-    let moviesLoading = false;
+    let catalogPage = 1;
+    let catalogFilter = "picks";
+    let catalogVersion = 0;
+    const catalogType = pageType === "movies" ? "movie" : "tv";
 
-    async function loadMovies(replace = true) {
-        const grid = document.getElementById("movies-grid");
-        const status = document.getElementById("movies-status");
-        if (!grid) return;
-        if (replace) {
-            moviesPage = 1;
-            grid.innerHTML = "";
-            if (status) status.textContent = "Loading movies…";
-        }
-        moviesLoading = true;
-        try {
-            let url = "";
-            if (moviesFilter === "top_rated") {
-                url = `${TMDB_API}/movie/top_rated?api_key=${TMDB_KEY}&language=en-US&page=${moviesPage}`;
-            } else if (moviesFilter === "trending") {
-                url = `${TMDB_API}/trending/movie/week?api_key=${TMDB_KEY}&language=en-US&page=${moviesPage}`;
-            } else if (moviesFilter.startsWith("genre:")) {
-                const genreId = moviesFilter.split(":")[1];
-                url = `${TMDB_API}/discover/movie?api_key=${TMDB_KEY}&language=en-US&sort_by=popularity.desc&with_genres=${genreId}&page=${moviesPage}`;
-            } else {
-                url = `${TMDB_API}/movie/popular?api_key=${TMDB_KEY}&language=en-US&page=${moviesPage}`;
-            }
-
-            const response = await fetch(url);
-            if (!response.ok) throw new Error("Failed to load movies");
-            const data = await response.json();
-            const rawItems = (data.results || []).map((item) => ({ ...item, media_type: "movie" }));
-            const items = await filterByCertification(rawItems);
-
-            if (items.length) {
-                const markup = items.map((item) => mediaCardMarkup(item)).join("");
-                grid.insertAdjacentHTML("beforeend", markup);
-                grid.querySelectorAll(".recommendation-card").forEach((card) => {
-                    if (!card._hasClickListener) {
-                        card._hasClickListener = true;
-                        card.addEventListener("click", () => openMedia(Number(card.dataset.id), "movie"));
-                    }
-                });
-                if (status) status.textContent = "";
-            } else if (replace) {
-                if (status) status.textContent = "No movies found matching current settings.";
-            }
-        } catch (error) {
-            console.error(error);
-            if (status) status.textContent = "Couldn’t load movies right now.";
-        } finally {
-            moviesLoading = false;
-        }
+    function selectTab(selector, selected) {
+        document.querySelectorAll(selector).forEach(tab => {
+            tab.classList.toggle("active", tab === selected);
+            tab.setAttribute("aria-pressed", String(tab === selected));
+        });
     }
 
-    let tvPage = 1;
-    let tvFilter = "popular";
-    let tvLoading = false;
+    function bindGrid(grid) {
+        grid.onclick = event => {
+            const card = event.target.closest(".recommendation-card");
+            if (card) openMedia(Number(card.dataset.id), card.dataset.type);
+        };
+    }
 
-    async function loadTv(replace = true) {
-        const grid = document.getElementById("tv-grid");
-        const status = document.getElementById("tv-status");
-        if (!grid) return;
-        if (replace) {
-            tvPage = 1;
-            grid.innerHTML = "";
-            if (status) status.textContent = "Loading TV shows…";
-        }
-        tvLoading = true;
+    async function loadCatalog(replace = true) {
+        const run = ++catalogVersion;
+        const grid = document.getElementById(`${pageType}-grid`);
+        const status = document.getElementById(`${pageType}-status`);
+        const more = document.getElementById(`load-more-${pageType}`);
+        const picks = catalogFilter === "picks";
+        recommendedSection.hidden = !picks;
+        grid.hidden = status.hidden = more.parentNode.hidden = picks;
+        if (picks) return loadRecommendations();
+        if (replace) grid.replaceChildren();
+        const page = replace ? 1 : catalogPage + 1;
+        more.disabled = true;
+        status.textContent = "Finding titles…";
         try {
-            let url = "";
-            if (tvFilter === "top_rated") {
-                url = `${TMDB_API}/tv/top_rated?api_key=${TMDB_KEY}&language=en-US&page=${tvPage}`;
-            } else if (tvFilter === "trending") {
-                url = `${TMDB_API}/trending/tv/week?api_key=${TMDB_KEY}&language=en-US&page=${tvPage}`;
-            } else if (tvFilter === "anime") {
-                url = `${TMDB_API}/discover/tv?api_key=${TMDB_KEY}&language=en-US&sort_by=popularity.desc&with_genres=16&with_original_language=ja&page=${tvPage}`;
-            } else if (tvFilter.startsWith("genre:")) {
-                const genreId = tvFilter.split(":")[1];
-                url = `${TMDB_API}/discover/tv?api_key=${TMDB_KEY}&language=en-US&sort_by=popularity.desc&with_genres=${genreId}&page=${tvPage}`;
-            } else {
-                url = `${TMDB_API}/tv/popular?api_key=${TMDB_KEY}&language=en-US&page=${tvPage}`;
+            const path = WatchDiscovery.catalogPath(catalogType, catalogFilter);
+            const raw = await requestTitles(path, catalogType, page);
+            const items = await filterByCertification(raw);
+            if (run !== catalogVersion) return;
+            catalogPage = page;
+            grid.insertAdjacentHTML("beforeend", items.map(item => mediaCardMarkup(item)).join(""));
+            bindGrid(grid);
+            status.textContent = items.length ? "" : "No matches on this page.";
+            more.parentNode.hidden = !raw.length;
+        } catch {
+            if (run === catalogVersion) {
+                catalogPage = page - 1;
+                status.textContent = "Couldn’t fetch these titles. Use Load more to retry.";
             }
-
-            const response = await fetch(url);
-            if (!response.ok) throw new Error("Failed to load TV shows");
-            const data = await response.json();
-            const rawItems = (data.results || []).map((item) => ({ ...item, media_type: "tv" }));
-            const items = await filterByCertification(rawItems);
-
-            if (items.length) {
-                const markup = items.map((item) => mediaCardMarkup(item)).join("");
-                grid.insertAdjacentHTML("beforeend", markup);
-                grid.querySelectorAll(".recommendation-card").forEach((card) => {
-                    if (!card._hasClickListener) {
-                        card._hasClickListener = true;
-                        card.addEventListener("click", () => openMedia(Number(card.dataset.id), "tv"));
-                    }
-                });
-                if (status) status.textContent = "";
-            } else if (replace) {
-                if (status) status.textContent = "No shows found matching current settings.";
-            }
-        } catch (error) {
-            console.error(error);
-            if (status) status.textContent = "Couldn’t load TV shows right now.";
         } finally {
-            tvLoading = false;
+            if (run === catalogVersion) more.disabled = false;
         }
     }
 
@@ -1732,33 +1542,29 @@ async function getLiveRaised()
     let trendingWindow = "week";
 
     async function loadTrending() {
+        const run = ++catalogVersion;
         const grid = document.getElementById("trending-grid");
         const status = document.getElementById("trending-status");
-        if (!grid) return;
-        grid.innerHTML = "";
-        if (status) status.textContent = "Finding trending titles…";
+        grid.replaceChildren();
+        status.textContent = "Finding titles…";
         try {
-            const responses = await Promise.all([1, 2].map((page) =>
-                fetch(`${TMDB_API}/trending/${trendingType}/${trendingWindow}?api_key=${TMDB_KEY}&language=en-US&page=${page}`)
-            ));
-            const pages = await Promise.all(responses.map((res) => res.json()));
-            let items = pages.flatMap((data) => data.results || [])
-                .filter((item) => item.media_type === "movie" || item.media_type === "tv" || trendingType !== "all")
-                .map((item) => ({ ...item, media_type: item.media_type || trendingType }));
-            items = await filterByCertification(items);
-
-            if (items.length) {
-                grid.innerHTML = items.slice(0, 30).map((item, index) => mediaCardMarkup(item, { rank: index + 1 })).join("");
-                grid.querySelectorAll(".recommendation-card").forEach((card) => {
-                    card.addEventListener("click", () => openMedia(Number(card.dataset.id), card.dataset.type));
-                });
-                if (status) status.textContent = "";
-            } else if (status) {
-                status.textContent = "Nothing trending matches your settings.";
-            }
-        } catch (error) {
-            console.error(error);
-            if (status) status.textContent = "Couldn’t load trending titles right now.";
+            const fresh = trendingWindow === "new";
+            const types = trendingType === "all" ? ["movie", "tv"] : [trendingType];
+            const sources = fresh
+                ? types.map(type => requestTitles(WatchDiscovery.catalogPath(type, "new"), type))
+                : [1, 2].map(page => requestTitles(`trending/${trendingType}/${trendingWindow}`,
+                    trendingType === "all" ? null : trendingType, page));
+            const pages = await Promise.allSettled(sources);
+            const groups = pages.filter(result => result.status === "fulfilled").map(result => result.value);
+            if (!groups.length) throw new Error("No sources available");
+            const raw = fresh ? WatchDiscovery.rank(groups) : WatchDiscovery.take(groups.flat(), new Set(), 40);
+            const items = await filterByCertification(raw);
+            if (run !== catalogVersion) return;
+            grid.innerHTML = items.slice(0, 30).map((item, index) => mediaCardMarkup(item, fresh ? {} : { rank: index + 1 })).join("");
+            bindGrid(grid);
+            status.textContent = items.length ? "" : "No titles match your settings.";
+        } catch {
+            if (run === catalogVersion) status.textContent = "Couldn’t load titles right now. Try another tab.";
         }
     }
 
@@ -1773,6 +1579,7 @@ async function getLiveRaised()
         const heading = document.getElementById("category-results-heading");
         if (!grid) return;
 
+        const run = ++catalogVersion;
         activeCategoryType = type;
         activeCategoryGenre = genre;
 
@@ -1797,23 +1604,19 @@ async function getLiveRaised()
             const rawItems = (data.results || []).map((item) => ({ ...item, media_type: type }));
             const items = await filterByCertification(rawItems);
 
+            if (run !== catalogVersion) return;
             if (items.length) {
                 grid.insertAdjacentHTML("beforeend", items.map((item) => mediaCardMarkup(item)).join(""));
-                grid.querySelectorAll(".recommendation-card").forEach((card) => {
-                    if (!card._hasClickListener) {
-                        card._hasClickListener = true;
-                        card.addEventListener("click", () => openMedia(Number(card.dataset.id), type));
-                    }
-                });
+                bindGrid(grid);
                 if (status) status.textContent = "";
             } else if (replace) {
                 if (status) status.textContent = "Nothing in this category matched your rating settings.";
             }
         } catch (error) {
             console.error(error);
-            if (status) status.textContent = "Couldn’t load that category right now.";
+            if (run === catalogVersion && status) status.textContent = "Couldn’t load that category right now.";
         } finally {
-            categoryLoading = false;
+            if (run === catalogVersion) categoryLoading = false;
         }
     }
 
@@ -1839,80 +1642,61 @@ async function getLiveRaised()
     // -------------------------------------------------------------
     // Router / Init based on body data-page attribute
     // -------------------------------------------------------------
-    const pageType = document.body.dataset.page || "home";
+
 
     if (pageType === "home") {
-        try {
-            updateSessionView();
-            loadPopularShows().catch((error) => {
-                console.error("[watch] loadPopularShows unhandled error:", error);
-            });
-        } catch (error) {
-            console.error("[watch] home page init error:", error);
-        }
+        recommendedSection.hidden = listView;
+        document.getElementById("list-header").hidden = !listView;
+        if (listView) document.title = "My List · OPwatch";
+        else document.getElementById("top-picks").after(saveHistoryPrompt);
+        const expand = document.getElementById("expand-history");
+        expand.onclick = () => {
+            const expanded = history.classList.contains("recommendation-grid");
+            history.className = expanded ? "media-display-grid" : "recommendation-grid";
+            history.style.gridTemplateColumns = "repeat(auto-fill,minmax(min(42%, 144px),1fr))";
+            expand.setAttribute("aria-expanded", String(expanded));
+            expand.textContent = expanded ? "Show less" : "Show all";
+        };
+        renderSavedTitles();
+        updateSessionView();
     } else if (pageType === "search") {
         updateSessionView();
         const urlParams = new URLSearchParams(window.location.search);
         const queryParam = urlParams.get("q");
         if (queryParam && searchInput) {
             searchInput.value = queryParam;
+            document.querySelector(".search-clear").hidden = false;
             search();
         } else if (searchInput) {
             searchInput.focus();
         }
-    } else if (pageType === "movies") {
-        document.querySelectorAll(".movie-filter-tab").forEach((tab) => {
-            tab.addEventListener("click", () => {
-                document.querySelectorAll(".movie-filter-tab").forEach((t) => t.classList.remove("active"));
-                tab.classList.add("active");
-                moviesFilter = tab.dataset.filter || "popular";
-                loadMovies(true);
-            });
-        });
-        const loadMoreMovies = document.getElementById("load-more-movies");
-        if (loadMoreMovies) {
-            loadMoreMovies.addEventListener("click", () => {
-                if (moviesLoading) return;
-                moviesPage += 1;
-                loadMovies(false);
-            });
+    } else if (pageType === "movies" || pageType === "tv") {
+        const selector = `.${catalogType}-filter-tab`;
+        const tabs = [...document.querySelectorAll(selector)];
+        function chooseFilter(tab) {
+            selectTab(selector, tab);
+            catalogFilter = tab.dataset.filter;
+            loadCatalog();
         }
-        loadMovies(true);
-    } else if (pageType === "tv") {
-        document.querySelectorAll(".tv-filter-tab").forEach((tab) => {
-            tab.addEventListener("click", () => {
-                document.querySelectorAll(".tv-filter-tab").forEach((t) => t.classList.remove("active"));
-                tab.classList.add("active");
-                tvFilter = tab.dataset.filter || "popular";
-                loadTv(true);
-            });
-        });
-        const loadMoreTv = document.getElementById("load-more-tv");
-        if (loadMoreTv) {
-            loadMoreTv.addEventListener("click", () => {
-                if (tvLoading) return;
-                tvPage += 1;
-                loadTv(false);
-            });
-        }
-        loadTv(true);
+        tabs.forEach(tab => tab.addEventListener("click", () => {
+            const url = new URL(location.href);
+            url.searchParams.set("filter", tab.dataset.filter);
+            window.history.replaceState(null, "", url);
+            chooseFilter(tab);
+        }));
+        document.getElementById(`load-more-${pageType}`).onclick = () => loadCatalog(false);
+        const mode = new URLSearchParams(location.search).get("filter");
+        chooseFilter(tabs.find(tab => tab.dataset.filter === mode) || tabs[0]);
     } else if (pageType === "trending") {
-        document.querySelectorAll(".trending-type-tab").forEach((tab) => {
-            tab.addEventListener("click", () => {
-                document.querySelectorAll(".trending-type-tab").forEach((t) => t.classList.remove("active"));
-                tab.classList.add("active");
-                trendingType = tab.dataset.type || "all";
+        for (const selector of [".trending-type-tab", ".trending-window-tab"]) {
+            selectTab(selector, document.querySelector(selector + ".active"));
+            document.querySelectorAll(selector).forEach(tab => tab.addEventListener("click", () => {
+                selectTab(selector, tab);
+                if (tab.dataset.type) trendingType = tab.dataset.type;
+                else trendingWindow = tab.dataset.window;
                 loadTrending();
-            });
-        });
-        document.querySelectorAll(".trending-window-tab").forEach((tab) => {
-            tab.addEventListener("click", () => {
-                document.querySelectorAll(".trending-window-tab").forEach((t) => t.classList.remove("active"));
-                tab.classList.add("active");
-                trendingWindow = tab.dataset.window || "week";
-                loadTrending();
-            });
-        });
+            }));
+        }
         loadTrending();
     } else if (pageType === "categories") {
         document.querySelectorAll(".category-type-tab").forEach((tab) => {
@@ -1936,7 +1720,7 @@ async function getLiveRaised()
         const catUrlParams = new URLSearchParams(window.location.search);
         const catTypeParam = catUrlParams.get("type");
         const catGenreParam = catUrlParams.get("genre");
-        if (catTypeParam && GENRES[catTypeParam]) {
+        if (catTypeParam === "tv" || catTypeParam === "movie") {
             activeCategoryType = catTypeParam;
             document.querySelectorAll(".category-type-tab").forEach((t) => t.classList.toggle("active", t.dataset.type === catTypeParam));
         }
