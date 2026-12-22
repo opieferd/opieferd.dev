@@ -56,13 +56,6 @@ h1, h2, h3, p { margin: 0; }
   letter-spacing: -1px;
   text-shadow: 2px 2px 0 #000;
 }
-.topbar .wordmark::after {
-  content: " | a place for friends";
-  font-size: 12px;
-  font-weight: normal;
-  letter-spacing: 0;
-  text-shadow: 1px 1px 0 #7a0046;
-}
 .wordmark-symbol { display: none; }
 .site-menu { position: relative; padding: 0 10px; }
 .menu-toggle {
@@ -328,6 +321,5 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 640px) {
   .ms-profile { grid-template-columns: minmax(0, 1fr); }
-  .topbar .wordmark::after { display: none; }
   .ms-friends-grid { grid-template-columns: repeat(2, 1fr); }
 }
