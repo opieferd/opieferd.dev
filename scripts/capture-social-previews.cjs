@@ -13,6 +13,7 @@ const path=require('node:path');
 
 const pages=[
   {route:'/',slug:'home'},
+  {route:'/me/',slug:'me'},
   {route:'/donate/',slug:'donate'},
   {route:'/guessthefood/',slug:'guessthefood'},
   {route:'/magic/',slug:'magic'},
