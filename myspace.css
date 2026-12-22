@@ -122,11 +122,11 @@ h1, h2, h3, p { margin: 0; }
 .orbit, .orbit-label, .spark, .pulse-dot, .page-progress { display: none; }
 
 /* Box headers, MySpace style. */
-.currently-section, .connect-section, .skills, .about, .ms-friends, .ms-right::before {
+.currently-section, .connect-section, .skills, .about, .ms-friends, .ms-box, .ms-right::before {
   border: 1px solid var(--ms-pink);
   background: var(--ms-panel);
 }
-.connect-section::before, .skills::before, .about::before, .ms-friends h2 {
+.connect-section::before, .skills::before, .about::before, .ms-friends h2, .ms-box h2 {
   display: block;
   padding: 3px 6px;
   background: var(--ms-pink);
@@ -240,6 +240,14 @@ h1, h2, h3, p { margin: 0; }
 .about h2 { margin: 8px 0 4px; color: var(--ms-hot); font-size: 12px; }
 .about p { margin-bottom: 8px; }
 .about strong { color: var(--ms-soft); }
+
+/* Boxes that only some pages have, such as /me. */
+.ms-box > p, .ms-box > ul { margin: 0; padding: 6px 8px; }
+.ms-box > p + p { padding-top: 0; }
+.ms-pronouns p { color: #fff; font: bold 14px Verdana, sans-serif; }
+.ms-pronouns p::before { content: "\2665  "; color: var(--ms-pink); }
+.ms-diagnoses ul { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; }
+.ms-diagnoses li { padding: 1px 6px; border: 1px solid var(--ms-hot); background: #3d0024; color: var(--ms-soft); font-weight: bold; }
 
 /* Top friends. myspace.js builds .ms-friends. */
 .ms-friends-count { padding: 6px 8px 0; font-weight: bold; }
