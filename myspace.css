@@ -199,8 +199,8 @@ h1, h2, h3, p { margin: 0; }
   padding: 3px 4px;
   border: 0;
   background: none;
-  color: var(--ms-text);
-  font: 10px/1.35 Verdana, sans-serif;
+  color: var(--ms-hot);
+  font: bold 10px/1.35 Verdana, sans-serif;
   text-align: left;
   cursor: pointer;
 }
