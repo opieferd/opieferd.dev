@@ -19,7 +19,8 @@ concurrency:
 
 jobs:
   screenshots:
-    runs-on: ubuntu-latest
+    # Playwright 1.56.1 has no browser build for newer Ubuntu runners.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout website
         uses: actions/checkout@v4
