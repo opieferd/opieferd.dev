@@ -241,21 +241,3 @@
 @media (prefers-reduced-motion: reduce) {
   .project-card:hover, .button:hover, .webgame-card:hover { transform: none; }
 }
-
-/* MySpace mode toggle. myspace.css restyles it while that theme is on. */
-.myspace-toggle {
-  position: fixed;
-  right: 1.25rem;
-  bottom: 1.25rem;
-  z-index: 50;
-  min-height: 42px;
-  padding: 0 1rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--panel);
-  color: var(--cream);
-  font: 600 .82rem Inter, system-ui, sans-serif;
-  cursor: pointer;
-}
-.myspace-toggle:hover, .myspace-toggle:focus-visible { border-color: #ff69b4; color: #ff69b4; }
-.myspace-toggle:focus-visible { outline: 2px solid #ff69b4; outline-offset: 3px; }
