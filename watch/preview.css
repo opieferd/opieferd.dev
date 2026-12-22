@@ -1,0 +1,44 @@
+/* Title preview panel (preview.js), in the existing OPwatch palette. */
+.title-preview {
+  position: fixed;
+  z-index: 200;
+  width: 340px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: #f5efe5;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .7);
+  opacity: 0;
+  transform: translateY(6px) scale(.985);
+  transform-origin: 50% 60%;
+  pointer-events: none;
+  will-change: opacity, transform;
+  transition: opacity .2s ease, transform .25s cubic-bezier(.2, .7, .2, 1);
+}
+.title-preview.is-open { opacity: 1; transform: none; pointer-events: auto; }
+.title-preview.is-sliding { transition: opacity .2s ease, transform .25s cubic-bezier(.2, .7, .2, 1), left .3s cubic-bezier(.2, .7, .2, 1), top .3s cubic-bezier(.2, .7, .2, 1); }
+.title-preview-art { position: relative; aspect-ratio: 16 / 9; background: #211a12; }
+.title-preview-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.title-preview-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, var(--card), transparent 60%); }
+.title-preview-body { position: relative; display: grid; gap: .5rem; margin-top: -1.6rem; padding: 0 1rem 1rem; }
+.title-preview-body h3 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+.title-preview-meta { display: flex; flex-wrap: wrap; gap: .35rem .7rem; color: var(--muted); font-size: .76rem; }
+.title-preview-meta b { color: var(--accent); font-weight: 650; }
+.title-preview-genres { display: flex; flex-wrap: wrap; gap: .3rem; }
+.title-preview-genres span { padding: .15rem .5rem; border: 1px solid var(--border); border-radius: 999px; color: #d6ccbd; font-size: .7rem; }
+.title-preview-overview {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: #cfc5b6;
+  font-size: .8rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+.title-preview-actions { display: flex; gap: .5rem; margin-top: .25rem; }
+.title-preview-actions .primary-button { padding: .55rem 1rem; font-size: .82rem; }
+@media (prefers-reduced-motion: reduce) {
+  .title-preview, .title-preview.is-sliding { transition: opacity .01ms; transform: none; }
+}
