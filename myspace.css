@@ -200,7 +200,7 @@ h1, h2, h3, p { margin: 0; }
 .audio-seek { flex: 1; accent-color: var(--ms-pink); }
 
 /* Contact box. */
-.connect-section::before { content: "Contacting opieferd"; }
+.connect-section::before { content: "Contacting opie"; }
 .connect-head h2 { display: none; }
 .connect-head, .connect-links { padding: 6px; }
 .connect-head .text-link::before { content: "\2709  Send Message: "; color: var(--ms-text); }
@@ -209,7 +209,7 @@ h1, h2, h3, p { margin: 0; }
 .connect-links span, .text-link span { display: none; }
 
 /* Interests table. */
-.skills::before { content: "opieferd's Interests"; }
+.skills::before { content: "opie's Interests"; }
 .skills h2 {
   float: left;
   width: 90px;
@@ -227,7 +227,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* Right column. */
 .ms-right::before {
-  content: "opieferd is in your extended network";
+  content: "opie is in your extended network";
   display: block;
   padding: 14px 10px;
   color: #fff;
@@ -235,7 +235,7 @@ h1, h2, h3, p { margin: 0; }
   text-align: center;
   text-shadow: 0 0 6px var(--ms-pink);
 }
-.about::before { content: "opieferd's Blurbs"; }
+.about::before { content: "opie's Blurbs"; }
 .about h2, .about p { padding: 0 8px; }
 .about h2 { margin: 8px 0 4px; color: var(--ms-hot); font-size: 12px; }
 .about p { margin-bottom: 8px; }
@@ -267,7 +267,7 @@ h1, h2, h3, p { margin: 0; }
 .ms-friend img { width: 90px; height: 90px; object-fit: cover; border: 2px solid var(--ms-hot); }
 .ms-friend:hover img, .ms-friend:focus-visible img { border-color: #fff; }
 .ms-friends::after {
-  content: "View All of opieferd's Friends";
+  content: "View All of opie's Friends";
   display: block;
   padding: 0 8px 8px;
   text-align: right;

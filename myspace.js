@@ -56,7 +56,7 @@
     const box = document.createElement('section');
     box.className = 'ms-friends';
     box.setAttribute('aria-labelledby', 'ms-friends-title');
-    box.innerHTML = `<h2 id="ms-friends-title">opieferd's Friend Space</h2>
+    box.innerHTML = `<h2 id="ms-friends-title">opie's Friend Space</h2>
       <p class="ms-friends-count">opieferd has ${friends.length} friends.</p>
       <div class="ms-friends-grid">${friends.map(([name, discord]) =>
         `<a class="ms-friend" href="https://discord.com/users/${discord}/" target="_blank" rel="noopener noreferrer"><span>${name}</span><img src="/assets/friends/${name}.jpg" alt="" width="90" height="90" loading="lazy"></a>`).join('')}</div>`;
