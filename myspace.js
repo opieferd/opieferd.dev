@@ -39,15 +39,6 @@
       profile.append(column);
     }
     profile.querySelector('.ms-right').append(friendSpace());
-    // Page-specific boxes (on /me), placed after a given section or at the end.
-    document.querySelectorAll('.ms-extras [data-ms-column]').forEach((el) => {
-      const column = profile.querySelector(`.ms-${el.dataset.msColumn}`);
-      const anchor = el.dataset.msAfter && column.querySelector(`:scope > ${el.dataset.msAfter}`);
-      const marker = document.createComment('myspace');
-      el.before(marker);
-      moved.push([el, marker]);
-      anchor ? anchor.after(el) : column.append(el);
-    });
     main.prepend(profile);
     if (avatar) avatar.src = '/assets/wren-pfp.jpg';
   }
@@ -87,6 +78,5 @@
   });
   let saved = null;
   try { saved = localStorage.getItem('myspace'); } catch {}
-  // /me opens in MySpace mode. Elsewhere the last choice is kept.
-  if (document.documentElement.dataset.myspace === 'default' || saved === '1') apply(true);
+  if (saved === '1') apply(true);
 })();

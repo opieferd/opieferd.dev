@@ -1,0 +1,248 @@
+/* /me: a MySpace-style profile, circa 2006. This page's only stylesheet. */
+:root {
+  --pink: #ff1493;
+  --hot: #ff69b4;
+  --soft: #ffb6d9;
+  --panel: #0d0008;
+  --text: #f8e6f0;
+  --muted: #c9a3b8;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding: 0 0 70px;
+  color: var(--text);
+  font: 11px/1.45 Verdana, Arial, Helvetica, sans-serif;
+  background-color: #050003;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M12 17c-2-3-7-2-7 2 0 3 4 5 7 8 3-3 7-5 7-8 0-4-5-5-7-2z' fill='%23ff1493' fill-opacity='.35'/%3E%3Cpath d='M36 36l1.2 3.3 3.3 1.2-3.3 1.2L36 45l-1.2-3.3-3.3-1.2 3.3-1.2z' fill='%23ff8fd0' fill-opacity='.5'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 50% 50%, #2a0018 0, #050003 70%);
+  background-attachment: fixed;
+}
+a { color: var(--hot); font-weight: bold; text-decoration: none; }
+a:hover, a:focus-visible { color: #fff; text-decoration: underline; }
+:focus-visible { outline: 2px dotted #fff; outline-offset: 2px; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { left: 8px; top: 8px; z-index: 10; padding: 4px 8px; background: #fff; color: #000; }
+
+.container {
+  width: 800px;
+  max-width: calc(100% - 16px);
+  margin: 0 auto;
+  background: #000;
+  border: 1px solid var(--pink);
+  border-top: 0;
+  box-shadow: 0 0 0 4px #000, 0 0 24px #ff149366;
+}
+
+/* Header bar: logo, Links menu and the nav strip. */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(#ff4fb0, #d4007a);
+  border-bottom: 1px solid #000;
+}
+.wordmark {
+  padding: 10px 12px 8px;
+  color: #fff;
+  font: bold 26px/1 Arial, Helvetica, sans-serif;
+  letter-spacing: -1px;
+  text-shadow: 2px 2px 0 #000;
+}
+.wordmark:hover, .wordmark:focus-visible { color: #fff; text-decoration: none; }
+.site-menu { position: relative; padding: 0 10px; }
+.menu-toggle {
+  padding: 2px 10px;
+  border: 2px outset #ffd0e8;
+  background: #ffd0e8;
+  color: #000;
+  font: bold 11px Verdana, sans-serif;
+  cursor: pointer;
+}
+.menu-toggle:active { border-style: inset; }
+.menu-panel {
+  position: absolute;
+  right: 10px;
+  top: calc(100% + 4px);
+  z-index: 20;
+  width: 190px;
+  padding: 4px;
+  background: #000;
+  border: 1px solid var(--pink);
+}
+.menu-item, .social-links-menu a {
+  display: block;
+  width: 100%;
+  padding: 3px 6px;
+  border: 0;
+  background: none;
+  color: var(--hot);
+  font: bold 11px Verdana, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.menu-item:hover, .social-links-menu a:hover { background: var(--pink); color: #fff; text-decoration: none; }
+.social-links-menu { padding-left: 10px; }
+.nav {
+  flex-basis: 100%;
+  padding: 4px 10px;
+  background: #000;
+  border-top: 1px solid #ff8fd0;
+  text-align: center;
+}
+.nav a { color: #fff; }
+.nav span { margin: 0 8px; color: var(--pink); }
+
+/* Two-column profile. */
+.profile {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding: 12px 12px 4px;
+}
+.column { display: grid; gap: 12px; }
+
+/* Boxes with a pink title bar. */
+.box { border: 1px solid var(--pink); background: var(--panel); }
+.box h2 {
+  padding: 3px 6px;
+  background: var(--pink);
+  color: #fff;
+  font: bold 12px Verdana, sans-serif;
+}
+.box > p, .box > ul { padding: 6px 8px; }
+.box > p + p { padding-top: 0; }
+
+/* Profile card: name, picture and blurb. */
+.card { display: grid; grid-template-columns: 150px 1fr; gap: 4px 10px; }
+.name {
+  grid-column: 1 / -1;
+  justify-self: start;
+  font: bold 22px/1.2 Arial, Helvetica, sans-serif;
+  background: linear-gradient(90deg, #fff, var(--hot), #fff, var(--pink), #fff);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: glitter 4s linear infinite;
+}
+.photo { display: block; width: 150px; height: auto; border: 2px solid var(--hot); }
+.card-info { display: grid; align-content: start; gap: 4px; }
+.role { color: var(--soft); font-style: italic; }
+.quote { margin-top: 2px; color: var(--hot); }
+.langs { color: var(--muted); }
+.online { margin-top: 2px; color: #6f6; font-weight: bold; animation: blink 1s steps(2, start) infinite; }
+.view-my { grid-column: 1 / -1; margin-top: 12px; }
+
+.pronouns { color: #fff; font: bold 14px Verdana, sans-serif; }
+.pronouns span { color: var(--pink); }
+
+/* Profile song player and playlist. */
+.music { padding: 6px; }
+.music .music-label { margin-bottom: 4px; padding: 0; color: var(--soft); font-weight: bold; }
+.music-label span { font-weight: normal; }
+.custom-audio-player {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px;
+  background: linear-gradient(#3a3a3a, #111);
+  border: 2px inset #666;
+}
+.audio-icon { width: 48px; height: 48px; object-fit: cover; border: 1px solid #000; }
+.audio-title { color: #fff; font-weight: bold; }
+#playPauseBtn {
+  width: 28px;
+  height: 22px;
+  border: 2px outset #ccc;
+  background: #ddd;
+  color: #000;
+  font-size: 10px;
+  cursor: pointer;
+}
+#playPauseBtn:active { border-style: inset; }
+.audio-timeline { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; color: #9f9; font: 10px "Courier New", monospace; }
+.audio-seek { flex: 1; accent-color: var(--pink); }
+.ms-playlist { margin-top: 6px; padding: 0; list-style: none; counter-reset: track; }
+.ms-playlist button {
+  display: block;
+  width: 100%;
+  padding: 3px 4px;
+  border: 0;
+  background: none;
+  color: var(--hot);
+  font: bold 10px/1.35 Verdana, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.ms-playlist button::before { counter-increment: track; content: counter(track) ". "; }
+.ms-playlist button:hover { background: #3d0024; }
+.ms-playlist button[aria-current] { background: var(--pink); color: #fff; }
+.ms-playlist button[aria-current]::before { content: "\266B  "; }
+
+/* Contact box. */
+.send { font-weight: bold; }
+.contact-links { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; padding: 0 8px 6px; }
+.contact-links a::before { content: "\00BB  "; color: var(--pink); }
+
+/* Interests table. */
+.interests { display: grid; grid-template-columns: 90px 1fr; gap: 6px; padding: 6px; }
+.interests h3 { min-height: 60px; padding: 4px; background: #3d0024; color: var(--soft); font-size: 11px; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; }
+.tags li { padding: 1px 6px; border: 1px solid var(--hot); background: #3d0024; color: var(--soft); font-weight: bold; }
+
+/* Right column. */
+.network {
+  padding: 14px 10px;
+  color: #fff;
+  font: bold 17px Arial, Helvetica, sans-serif;
+  text-align: center;
+  text-shadow: 0 0 6px var(--pink);
+}
+.box > h3 { margin: 8px 8px 4px; color: var(--hot); font-size: 12px; }
+.box strong { color: var(--soft); }
+
+.friends-count { font-weight: bold; }
+.friends { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 2px 8px 8px; }
+.friend {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  text-align: center;
+}
+.friend span { max-width: 100%; font-size: 10px; overflow-wrap: anywhere; }
+.friend img { width: 90px; height: 90px; object-fit: cover; border: 2px solid var(--hot); }
+.friend:hover img, .friend:focus-visible img { border-color: #fff; }
+.view-all { text-align: right; color: var(--hot); font-weight: bold; }
+
+.footer {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 12px 14px;
+  border-top: 1px solid var(--pink);
+  color: var(--muted);
+}
+.footer > * + *::before { content: "|"; margin-right: 10px; color: var(--pink); font-weight: normal; }
+
+@keyframes blink { to { visibility: hidden; } }
+@keyframes glitter { to { background-position: 300% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .name, .online { animation: none; }
+}
+
+@media (max-width: 640px) {
+  .profile { grid-template-columns: minmax(0, 1fr); }
+  .friends { grid-template-columns: repeat(2, 1fr); }
+}

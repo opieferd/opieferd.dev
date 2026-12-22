@@ -259,6 +259,3 @@
 }
 .myspace-toggle:hover, .myspace-toggle:focus-visible { border-color: #ff69b4; color: #ff69b4; }
 .myspace-toggle:focus-visible { outline: 2px solid #ff69b4; outline-offset: 3px; }
-
-/* The /me playlist is styled by myspace.css. */
-.ms-playlist { display: none; }

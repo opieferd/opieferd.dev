@@ -115,11 +115,11 @@ h1, h2, h3, p { margin: 0; }
 .orbit, .orbit-label, .spark, .pulse-dot, .page-progress { display: none; }
 
 /* Box headers, MySpace style. */
-.currently-section, .connect-section, .skills, .about, .ms-friends, .ms-box, .ms-right::before {
+.currently-section, .connect-section, .skills, .about, .ms-friends, .ms-right::before {
   border: 1px solid var(--ms-pink);
   background: var(--ms-panel);
 }
-.connect-section::before, .skills::before, .about::before, .ms-friends h2, .ms-box h2 {
+.connect-section::before, .skills::before, .about::before, .ms-friends h2 {
   display: block;
   padding: 3px 6px;
   background: var(--ms-pink);
@@ -192,23 +192,6 @@ h1, h2, h3, p { margin: 0; }
 .audio-timeline { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; color: #9f9; font: 10px "Courier New", monospace; }
 .audio-seek { flex: 1; accent-color: var(--ms-pink); }
 
-.ms-playlist { margin: 6px 0 0; padding: 0; list-style: none; counter-reset: track; }
-.ms-playlist button {
-  display: block;
-  width: 100%;
-  padding: 3px 4px;
-  border: 0;
-  background: none;
-  color: var(--ms-hot);
-  font: bold 10px/1.35 Verdana, sans-serif;
-  text-align: left;
-  cursor: pointer;
-}
-.ms-playlist button::before { counter-increment: track; content: counter(track) ". "; color: var(--ms-hot); font-weight: bold; }
-.ms-playlist button:hover { background: #3d0024; }
-.ms-playlist button[aria-current] { background: var(--ms-pink); color: #fff; font-weight: bold; }
-.ms-playlist button[aria-current]::before { content: "\266B  "; color: #fff; }
-
 /* Contact box. */
 .connect-section::before { content: "Contacting opie"; }
 .connect-head h2 { display: none; }
@@ -250,14 +233,6 @@ h1, h2, h3, p { margin: 0; }
 .about h2 { margin: 8px 0 4px; color: var(--ms-hot); font-size: 12px; }
 .about p { margin-bottom: 8px; }
 .about strong { color: var(--ms-soft); }
-
-/* Boxes that only some pages have, such as /me. */
-.ms-box > p, .ms-box > ul { margin: 0; padding: 6px 8px; }
-.ms-box > p + p { padding-top: 0; }
-.ms-pronouns p { color: #fff; font: bold 14px Verdana, sans-serif; }
-.ms-pronouns p::before { content: "\2665  "; color: var(--ms-pink); }
-.ms-diagnoses ul { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; }
-.ms-diagnoses li { padding: 1px 6px; border: 1px solid var(--ms-hot); background: #3d0024; color: var(--ms-soft); font-weight: bold; }
 
 /* Top friends. myspace.js builds .ms-friends. */
 .ms-friends-count { padding: 6px 8px 0; font-weight: bold; }
