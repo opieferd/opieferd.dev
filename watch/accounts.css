@@ -1,14 +1,12 @@
 /* =====================================================================
    OPwatch accounts UI  (loads AFTER your main stylesheet)
    Built on your tokens: --bg --card --border --muted --accent --accent-soft.
-   Your global `button` rule fills orange on hover, so every custom button
-   below sets explicit hover/focus states to opt out of it.
    ===================================================================== */
 
 :root {
     --acc-ink: #17120b;            /* dark text on orange fills */
-    --acc-field: #0d0b09;          /* same as your inputs */
-    --acc-raise: #211a11;          /* same as your card hover */
+    --acc-field: var(--bg);
+    --acc-raise: var(--raised);
     --acc-danger: #e5484d;
     --acc-ok: #30c48d;
 }
@@ -36,13 +34,9 @@
 .acc-avatar-xl { --size: 92px; }
 
 .acc-border-gold  { box-shadow: 0 0 0 3px #ffd700, 0 0 0 5px rgba(255, 215, 0, .25); }
-.acc-border-neon  { box-shadow: 0 0 0 2px #00f0ff, 0 0 12px 2px #00f0ff, 0 0 22px 4px rgba(255, 0, 200, .55); }
-.acc-border-ember { box-shadow: 0 0 0 3px #ff5e3a, 0 0 14px 2px rgba(255, 140, 0, .7); animation: acc-ember 2.6s ease-in-out infinite alternate; }
-.acc-border-owner { box-shadow: 0 0 0 3px var(--accent), 0 0 0 6px rgba(235, 175, 54, .3); }
-@keyframes acc-ember {
-    from { box-shadow: 0 0 0 3px #ff5e3a, 0 0 8px 1px rgba(255, 140, 0, .5); }
-    to   { box-shadow: 0 0 0 3px #ff9f1c, 0 0 18px 4px rgba(255, 94, 58, .8); }
-}
+.acc-border-neon  { box-shadow: 0 0 0 2px #00f0ff, 0 0 0 4px #ff00c8; }
+.acc-border-ember { box-shadow: 0 0 0 2px #ff5e3a, 0 0 0 4px #ff9f1c; }
+.acc-border-owner { box-shadow: 0 0 0 3px var(--accent); }
 
 /* ---------- badges & names ---------- */
 .acc-badge {
@@ -141,7 +135,7 @@ dialog.disclaimer.acc-dialog[open] { max-width: 34rem; padding: 0; }
 .acc-forgot { display: block; margin: 1rem auto 0; }
 
 /* ---------- profile ---------- */
-.acc-profile { position: relative; isolation: isolate; padding-bottom: 1.5rem; background: var(--u-profile-color, #171411); }
+.acc-profile { position: relative; isolation: isolate; padding-bottom: 1.5rem; background: var(--u-profile-color, var(--card)); }
 .acc-profile-color-row { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
 .acc-profile-color-row label { color: var(--muted); font-size: .85rem; font-weight: 700; }
 .acc-profile-color-row input[type="color"] { width: 3rem; height: 2.5rem; padding: .2rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--acc-field); cursor: pointer; }
@@ -155,7 +149,7 @@ dialog.disclaimer.acc-dialog[open] { max-width: 34rem; padding: 0; }
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
-    background-color: #171411;
+    background-color: var(--card);
 }
 .acc-close, .acc-close:hover, .acc-close:focus-visible {
     position: absolute; top: .7rem; right: .7rem; display: grid; place-items: center;
@@ -268,7 +262,7 @@ dialog.disclaimer.acc-dialog[open] { max-width: 34rem; padding: 0; }
     display: flex; align-items: center; gap: .6rem; padding: .35rem .95rem .35rem .4rem;
     border: 1px solid var(--border); border-radius: 999px; background: rgba(23, 20, 17, .82);
 }
-.acc-wall-chip.is-spotlight { border-color: rgba(235, 175, 54, .55); background: var(--accent-soft); box-shadow: 0 0 16px rgba(235, 175, 54, .12); }
+.acc-wall-chip.is-spotlight { border-color: rgba(235, 175, 54, .55); background: var(--accent-soft);  }
 .acc-wall-name { display: inline-flex; align-items: center; }
 
 /* ---------- comments ---------- */
@@ -296,7 +290,6 @@ dialog.disclaimer.acc-dialog[open] { max-width: 34rem; padding: 0; }
 /* ---------- misc ---------- */
 .acc-dialog button:focus-visible, .acc-comments button:focus-visible, .acc-top button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-@media (prefers-reduced-motion: reduce) { .acc-border-ember { animation: none; } }
 
 @media (max-width: 480px) {
     .acc-head, .acc-panel { padding-left: 1.1rem; padding-right: 1.1rem; }
@@ -308,7 +301,7 @@ dialog.disclaimer.acc-dialog[open] { max-width: 34rem; padding: 0; }
 .upgrade-section { margin-top: 1rem; }
 .upgrade-progress { margin-top: 1.5rem; }
 .upgrade-progress .eyebrow { margin-bottom: .8rem; }
-.tier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.tier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; margin-top: 1rem; }
 .tier-card { display: flex; flex-direction: column; }
 .tier-card .eyebrow { margin: 0 0 .4rem; }
 .tier-price { font-size: clamp(2rem, 5vw, 2.8rem); letter-spacing: -.04em; }
@@ -317,7 +310,7 @@ dialog.disclaimer.acc-dialog[open] { max-width: 34rem; padding: 0; }
 .tier-perks li { position: relative; padding-left: 1.4rem; }
 .tier-perks li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 800; }
 .tier-card .secondary-button { justify-content: center; text-decoration: none; }
-.tier-card.is-gold { border-color: rgba(235, 175, 54, .7); box-shadow: 0 0 0 1px rgba(235, 175, 54, .2), 0 0 28px rgba(235, 175, 54, .12), 0 1.2rem 3rem rgb(0 0 0 / 28%); }
+.tier-card.is-gold { border: 1px solid var(--accent); }
 .tier-card.is-gold .secondary-button { border-color: var(--accent); background: var(--accent); color: var(--acc-ink); }
 .tier-card.is-gold .secondary-button:hover, .tier-card.is-gold .secondary-button:focus-visible { background: #f3be4c; }
 .upgrade-steps ol { display: grid; gap: 1.2rem; margin: 1.1rem 0 0; padding-left: 1.3rem; line-height: 1.5; }
@@ -382,7 +375,7 @@ dialog.disclaimer.acc-dialog[open] { max-width: 34rem; padding: 0; }
 /* Banner cropper */
 .acc-crop-dialog[open] { width: min(92vw, 38rem); max-width: 38rem; padding: 0; }
 .acc-crop-content { padding: 1.4rem; }
-.acc-crop-preview { position: relative; width: 100%; aspect-ratio: 3 / 1; overflow: hidden; border: 1px solid var(--border); border-radius: .65rem; background: #171411; }
+.acc-crop-preview { position: relative; width: 100%; aspect-ratio: 3 / 1; overflow: hidden; border: 1px solid var(--border); border-radius: .65rem; background: var(--card); }
 .acc-crop-preview img { position: absolute; max-width: none; object-fit: fill; user-select: none; pointer-events: none; }
 .acc-crop-control { display: grid; gap: .35rem; margin-top: .9rem; color: var(--muted); font-size: .85rem; font-weight: 700; }
 .acc-crop-control input { width: 100%; accent-color: var(--accent); }

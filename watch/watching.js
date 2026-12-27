@@ -426,7 +426,7 @@
             const poster = item.poster_path ? `${IMAGE_BASE}${item.poster_path}` : "";
             const episode = item.type === "tv" && item.season ? `S${Number(item.season)} · E${Number(item.episode)}` : "Movie";
             const progress = item.progress ? formatProgress(item.progress) : "";
-            return `<button class="history-card" style="flex:0 0 9rem;scroll-snap-align:start" type="button" title="${escapeHtml(item.title)}" data-id="${item.id}" data-type="${item.type}" data-season="${Number(item.season) || ""}" data-episode="${Number(item.episode) || ""}">
+            return `<button class="history-card" type="button" title="${escapeHtml(item.title)}" data-id="${item.id}" data-type="${item.type}" data-season="${Number(item.season) || ""}" data-episode="${Number(item.episode) || ""}">
                 ${poster ? `<img class="history-poster" src="${escapeHtml(poster)}" alt="" loading="lazy">` : "<span class=\"history-poster history-poster-placeholder\">No poster</span>"}
                 <span class="history-copy"><small>${episode}${progress ? ` · ${progress}` : ""}</small><strong>${escapeHtml(item.title)}</strong></span>
             </button>`;
@@ -481,7 +481,6 @@
         if (listView) {
             document.getElementById("watchlist-heading").textContent = "Saved for later";
             grid.className = "media-display-grid";
-            grid.style.gridTemplateColumns = "repeat(auto-fill,minmax(min(42%, 165px),1fr))";
         }
         status.textContent = "";
         const visible = await filterByCertification(savedTitles);
@@ -497,7 +496,7 @@
         grid.innerHTML = (listView ? visible : visible.slice(0, 12)).map(item => {
             const card = mediaCardMarkup(item);
             if (!listView) return card;
-            return `<div style="display:grid;gap:.5rem;grid-template-rows:1fr auto;min-width:0">
+            return `<div class="saved-title">
                 ${card}
                 <button type="button" class="text-button" data-remove="${item.id}" data-type="${item.type}"
                     aria-label="Remove ${escapeHtml(item.title)} from My List">Remove</button>
@@ -982,18 +981,7 @@
         clearSearchButton.addEventListener("click", () => {
             clearTimeout(searchTimer);
             searchInput.value = "";
-            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            if (reduceMotion) {
-                clearSearchButton.hidden = true;
-            } else {
-                clearSearchButton.classList.remove("is-spinning");
-                void clearSearchButton.offsetWidth;
-                clearSearchButton.classList.add("is-spinning");
-                setTimeout(() => {
-                    clearSearchButton.classList.remove("is-spinning");
-                    clearSearchButton.hidden = !searchInput.value;
-                }, 260);
-            }
+            clearSearchButton.hidden = true;
             searchRequestId += 1;
             if (resultsSection) resultsSection.hidden = true;
             if (results) results.innerHTML = "";
@@ -1124,12 +1112,6 @@
     }
 
     function openSettingsDialog() {
-        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            settingsButton.classList.remove("is-spinning");
-            void settingsButton.offsetWidth;
-            settingsButton.classList.add("is-spinning");
-            setTimeout(() => settingsButton.classList.remove("is-spinning"), 260);
-        }
         ratingSelect.value = String(maxRating);
         unratedCheckbox.checked = includeUnrated;
         syncUnratedCheckbox();
@@ -1169,45 +1151,6 @@
         else if (searchInput?.value.trim()) search();
         else loadRecommendations();
     });
-
-    // Sidebar Collapse/Expand Toggle
-    const sidebarToggleBtn = document.getElementById("sidebar-toggle-btn");
-    const watchSidebar = document.getElementById("watch-sidebar");
-    const appLayout = document.querySelector(".watch-app-layout");
-    const SIDEBAR_COLLAPSED_KEY = "watch_sidebar_collapsed";
-
-    function applySidebarState(isCollapsed) {
-        if (!watchSidebar) return;
-        watchSidebar.classList.toggle("collapsed", isCollapsed);
-        if (appLayout) {
-            appLayout.classList.toggle("sidebar-collapsed", isCollapsed);
-        }
-        if (sidebarToggleBtn) {
-            sidebarToggleBtn.setAttribute("aria-expanded", String(!isCollapsed));
-            sidebarToggleBtn.setAttribute("title", isCollapsed ? "Expand sidebar" : "Collapse sidebar");
-            sidebarToggleBtn.setAttribute("aria-label", isCollapsed ? "Expand sidebar" : "Collapse sidebar");
-        }
-    }
-
-    try {
-        const savedCollapsed = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true";
-        if (savedCollapsed) {
-            applySidebarState(true);
-        }
-    } catch (e) {
-        // localStorage might be unavailable in private browsing
-    }
-
-    if (sidebarToggleBtn && watchSidebar) {
-        sidebarToggleBtn.addEventListener("click", () => {
-            const isCurrentlyCollapsed = watchSidebar.classList.contains("collapsed");
-            const nextState = !isCurrentlyCollapsed;
-            applySidebarState(nextState);
-            try {
-                localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(nextState));
-            } catch (e) {}
-        });
-    }
 
     // Type buttons (All, Movies, TV shows on Search page)
     document.querySelectorAll(".type-button").forEach((button) => button.addEventListener("click", () => {
@@ -1263,7 +1206,7 @@
             window.OpwatchDiscord?.clear();
             if (player) player.removeAttribute("src");
             playerSection.hidden = true;
-            if (saveHistoryPrompt) document.getElementById("top-picks").after(saveHistoryPrompt);
+            if (saveHistoryPrompt) document.getElementById("more-picks").after(saveHistoryPrompt);
             const origin = playerOrigin?.isConnected && playerOrigin !== document.body
                 ? playerOrigin : document.getElementById("feature-play") || searchInput;
             origin?.focus({ preventScroll: true });
@@ -1648,12 +1591,10 @@ async function getLiveRaised()
         recommendedSection.hidden = listView;
         document.getElementById("list-header").hidden = !listView;
         if (listView) document.title = "My List · OPwatch";
-        else document.getElementById("top-picks").after(saveHistoryPrompt);
         const expand = document.getElementById("expand-history");
         expand.onclick = () => {
             const expanded = history.classList.contains("recommendation-grid");
             history.className = expanded ? "media-display-grid" : "recommendation-grid";
-            history.style.gridTemplateColumns = "repeat(auto-fill,minmax(min(42%, 144px),1fr))";
             expand.setAttribute("aria-expanded", String(expanded));
             expand.textContent = expanded ? "Show less" : "Show all";
         };

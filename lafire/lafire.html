@@ -32,6 +32,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../watch/identity.css">
 <title>LA Wildfire Pre-Deployment — Where, When &amp; Why Engines Stage Before Fires</title>
 <style>
 /* required styles */
@@ -707,6 +708,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </script>
 <style>
   :root { color-scheme: light dark; }
+  .viz-root h1 { font: 600 clamp(1.8rem, 4vw, 2.8rem)/1.05 var(--display); text-transform: uppercase; }
+  .viz-root input { accent-color: #ab7410; }
   .viz-root {
     color-scheme: light;
     --surface-1: #fcfcfb;
@@ -726,15 +729,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
   @media (prefers-color-scheme: dark) {
     :root:where(:not([data-theme="light"])) .viz-root {
       color-scheme: dark;
-      --surface-1: #1a1a19; --page: #0d0d0d;
-      --text-primary: #ffffff; --text-secondary: #c3c2b7; --muted: #898781;
+      --surface-1: var(--card); --page: var(--bg);
+      --text-primary: var(--ink); --text-secondary: #cbd0da; --muted: #acb0bb;
       --grid: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.10);
       --station: #3987e5; --chip-bg: #262624;
     }
   }
   * { box-sizing: border-box; margin: 0; }
   body.viz-root {
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-family: var(--sans);
     background: var(--page); color: var(--text-primary);
     line-height: 1.5; padding: 28px 20px 48px;
   }

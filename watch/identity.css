@@ -1,0 +1,38 @@
+/* Shared by the portfolio and OPwatch, including its subdomain. */
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Source+Sans+3:wght@400;500;600;700;800&display=swap");
+
+:root {
+    color-scheme: dark;
+    --sans: 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif;
+    --display: 'Barlow Condensed', 'Arial Narrow', var(--sans);
+    --bg: #0b0c0f;
+    --card: #17191e;
+    --raised: #23262d;
+    --border: #34373f;
+    --ink: #f7f8fa;
+    --muted: #acb0bb;
+    --accent: #ebaf36;
+    --accent-soft: rgb(235 175 54 / 12%);
+    --ease-out: cubic-bezier(.2, .75, .25, 1);
+    --press: 130ms var(--ease-out);
+    --enter: 220ms var(--ease-out);
+}
+body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+@keyframes arrive {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

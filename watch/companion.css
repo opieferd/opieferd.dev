@@ -1,0 +1,79 @@
+/* Companion pages share the watch typography and surfaces. */
+:root, .portfolio-page {
+    --line: var(--border);
+    --panel: var(--card);
+    --orange: var(--accent);
+    --cream: var(--ink);
+    --magic-ink: var(--ink);
+    --magic-bg: var(--bg);
+    --magic-panel: var(--card);
+    --magic-line: var(--border);
+    --magic-muted: var(--muted);
+    --magic-orange: var(--accent);
+    --magic-mono: ui-monospace, monospace;
+}
+html:has(.resume-page, .discord-page) { background: var(--bg); }
+body::before, .pulse-dot { display: none; }
+body :is(input, button, select, .button, .wordmark, .desktop-nav a, .project-info, .skill-tag) { font-family: var(--sans); }
+body :is(.hero h1, .magic-hero h1, .game-header h1, .deck h1, .editorial-card h2, .work-section h2, .connect-section h2),
+:is(.resume-page, .support-page, .discord-page) h1 {
+    font-family: var(--display);
+    font-weight: 600;
+    text-transform: uppercase;
+    line-height: .99;
+    letter-spacing: normal;
+    text-shadow: none;
+}
+.portfolio-page .hero h1 { font-size: clamp(4.5rem, 8vw, 7.5rem); }
+.hero .hero-description { font-size: 1.2rem; line-height: 1.5; color: var(--muted); }
+.hero-copy .eyebrow, .hero-copy .hero-footnote, .section-kicker { font: 600 .85rem/1.4 var(--sans); letter-spacing: .07em; }
+.portfolio-page .hero { min-height: 0; padding-block: clamp(3rem, 5vw, 5rem); }
+.portfolio-page .work-section { padding-top: 1.5rem !important; }
+.portfolio-page .work-section h2 { margin-bottom: 0; }
+.portfolio-page .section-heading { margin-bottom: 1.4rem; }
+.portfolio-page .hero-art { height: auto; animation: arrive var(--enter); }
+.portfolio-page .hero-art img { box-shadow: none; }
+body .button, .desktop-nav a { font-size: 1rem; font-weight: 600; }
+body .button { gap: 1rem; transition: background-color var(--press), transform var(--press), color var(--press); }
+body .button:hover { transform: none; box-shadow: none; }
+body .button:active { transform: scale(.97); }
+body .button-ghost, .menu-panel, .webgames-reveal { background: var(--card); border-color: var(--border); }
+body .menu-item:hover, body .social-links-menu a:hover, .webgame-card:hover { background: var(--raised); }
+body .text-link { color: var(--ink); }
+body .wordmark-symbol { color: var(--accent); }
+body .project-card .project-art > :is(svg, img) { transition: transform var(--enter); }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .project-card:hover .project-art > :is(svg, img) { transform: scale(1.05); }
+}
+.portfolio-page .webgames-reveal, .presentation-page .deck-slide { animation: arrive var(--enter); }
+.donation-card .donation-address, .frame input { background: var(--bg); color: var(--ink); border-color: var(--border); }
+.resume-page .frame, .support-page main, .discord-page .note {
+    background: var(--card);
+    border-color: var(--border);
+    box-shadow: none;
+    border-radius: 10px;
+}
+.support-page main { box-sizing: border-box; }
+:is(.support-page, .discord-page, .resume-page) h1 { color: var(--ink); }
+:is(.support-page, .resume-page) p { color: var(--muted); }
+.discord-page .button { border-radius: 6px; }
+.magic-lead, .magic-recipe small, .magic-nav a { color: var(--muted); }
+.magic-seal-mark, .magic-panel, .magic-lessons, .magic-combos, .magic-output, .magic-learning-note {
+    background: var(--card);
+    box-shadow: none;
+    border-color: var(--border);
+}
+.magic-lesson, .magic-recipe, .magic-actions .magic-btn:not(.magic-btn-primary, [aria-pressed="true"]) {
+    background: var(--raised);
+    border-color: var(--border);
+}
+.magic-recipe:hover, .magic-lesson:hover { transform: none; background: #31343a; }
+.magic-lesson[aria-pressed="true"] { box-shadow: none; border-color: var(--accent); }
+.magic-lesson .magic-lesson-art { box-shadow: none; }
+.magic-hero .magic-seal-mark { background: none; border-color: var(--accent); }
+@media (max-width: 650px) {
+    .portfolio-page .hero h1 { font-size: clamp(3.4rem, 16vw, 5rem); }
+    .hero .hero-description { font-size: 1.08rem; }
+    .hero .hero-actions { gap: .55rem; }
+    .hero .button { gap: .55rem; padding-inline: .85rem; }
+}

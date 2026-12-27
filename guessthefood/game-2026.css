@@ -1,14 +1,3 @@
-:root {
-  --background:#0b0a08;
-  --card:#17140f;
-  --border:#5b4326;
-  --muted:#b6ab9a;
-  --accent:#ebaf36
-}
-body {
-  background:#0b0a08;
-  color:#f5efe5
-}
 .game-shell {
   width:min(100% - 2rem,900px);
   padding:2rem 0 4rem
@@ -18,20 +7,20 @@ body {
   align-items:center;
   gap:.5rem;
   padding:.65rem .85rem;
-  border:1px solid #5b4326;
+  border:1px solid var(--border);
   border-radius:6px;
-  background:#17140f;
-  color:#d5bb8d;
+  background:var(--card);
+  color:var(--muted);
   font-size:.82rem;
   font-weight:700;
   transition:color .2s,background .2s,transform .2s
 }
 .back-link:hover {
-  background:#282013;
+  background:var(--raised);
   transform:translateX(-3px)
 }
 .game-header {
-  padding:5rem 0 3rem;
+  padding:3rem 0 2rem;
   text-align:left
 }
 .game-header::after {
@@ -49,7 +38,7 @@ body {
   line-height:.97;
   color:#f5efe5;
   text-shadow:none;
-  max-width:8ch
+  max-width:100%
 }
 .game-header h1::after {
   content:".";
@@ -59,20 +48,20 @@ body {
   font-size:1.1rem;
   line-height:1.65;
   max-width:47ch;
-  color:#b9ae9f
+  color:var(--muted)
 }
 .card {
-  background:#17140f;
-  border:1px solid #5b4326;
+  background:var(--card);
+  border:1px solid var(--border);
   border-radius:9px;
-  box-shadow:0 18px 42px #0007
+  box-shadow:none
 }
 .card::before,.card::after {
   opacity:.4
 }
 .card:hover {
   transform:none;
-  box-shadow:0 18px 42px #0007
+  box-shadow:none
 }
 .card h2 {
   font-size:clamp(1.5rem,3vw,2.2rem);
@@ -85,8 +74,8 @@ body {
   position:relative;
   min-height:145px;
   padding:1.3rem;
-  background:#201a12;
-  border-color:#59442a;
+  background:var(--card);
+  border-color:var(--border);
   border-radius:6px;
   transition:transform .22s,border-color .22s,background .22s
 }
@@ -99,23 +88,23 @@ body {
   font-size:1.2rem
 }
 .mode-button:hover,.mode-button:focus-visible {
-  background:#2b2115;
-  transform:translateY(-4px);
-  box-shadow:0 12px 22px #0007
+  background:var(--raised);
+  transform:translateY(-2px);
+  box-shadow:none
 }
 .mode-button strong {
   font-size:1.22rem;
   letter-spacing:-.02em
 }
 .mode-button span {
-  color:#bcb0a0;
+  color:var(--muted);
   line-height:1.5
 }
 .game-card {
   margin-top:1.25rem
 }
 .game-meta {
-  border-bottom:1px solid #59442a;
+  border-bottom:1px solid var(--border);
   padding-bottom:1rem
 }
 .status-row {
@@ -123,9 +112,9 @@ body {
 }
 .hint-box {
   border-left:0;
-  border:1px solid #79582d;
+  border:1px solid var(--border);
   border-radius:6px;
-  background:radial-gradient(circle at 100% 0%,#6e451f50,transparent 55%),#20190f;
+  background:var(--raised);
   padding:1.7rem;
   min-height:145px
 }
@@ -143,7 +132,7 @@ body {
 .guess-controls input {
   border-radius:6px;
   background:#100e0b;
-  border-color:#5c482e
+  border-color:var(--border)
 }
 .primary-button {
   border:1px solid var(--accent);
@@ -156,15 +145,15 @@ body {
 }
 .secondary-button {
   border-radius:6px;
-  background:#2d251a
+  background:var(--card)
 }
 .feedback {
   font-size:1rem
 }
 .game-shell footer {
-  border-top:1px solid #463523;
+  border-top:1px solid var(--border);
   margin-top:3rem;
-  color:#8d8272
+  color:var(--muted)
 }
 .game-shell footer a {
   color:#d0ae73

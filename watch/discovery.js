@@ -103,21 +103,26 @@
             const section = document.createElement("section");
             section.className = "recommendation-section";
             section.setAttribute("aria-label", label);
-            section.innerHTML = `<div class="section-heading" style="flex-flow:row wrap;align-items:center">
-                <h2 style="overflow-wrap:anywhere">${escape(label)}</h2>
+            section.innerHTML = `<div class="section-heading">
+                <h2>${escape(label)}</h2>
                 <div class="download-actions-content">
                     ${href ? `<a class="text-button" href="${escape(href)}">View all</a>`
                         : '<button type="button" class="text-button" aria-expanded="false">Show all</button>'}
-                    <button type="button" class="text-button" data-step="-1" aria-label="Previous titles in ${escape(label)}">←</button>
-                    <button type="button" class="text-button" data-step="1" aria-label="Next titles in ${escape(label)}">→</button>
+                    <button type="button" class="arrow" data-step="-1" aria-label="Previous titles in ${escape(label)}"></button>
+                    <button type="button" class="arrow" data-step="1" aria-label="Next titles in ${escape(label)}"></button>
                 </div></div>
-                <div class="recommendation-grid" style="padding-top:.5rem">${items.map(item => card(item)).join("")}</div>`;
+                <div class="recommendation-grid">${items.map(item => card(item)).join("")}</div>`;
             const grid = section.lastElementChild;
             grid.onclick = event => {
                 const button = event.target.closest(".recommendation-card");
                 if (button) play(Number(button.dataset.id), button.dataset.type);
             };
             const arrows = section.querySelectorAll("[data-step]");
+            const syncArrows = () => {
+                const fits = grid.scrollWidth <= grid.clientWidth + 1;
+                arrows.forEach(arrow => { arrow.hidden = fits; });
+            };
+            if ("ResizeObserver" in root) new ResizeObserver(syncArrows).observe(grid);
             arrows.forEach(arrow => {
                 arrow.hidden = items.length < 2;
                 arrow.onclick = () => {
@@ -133,8 +138,7 @@
             if (toggle) toggle.onclick = () => {
                 const expand = grid.classList.contains("recommendation-grid");
                 grid.className = expand ? "media-display-grid" : "recommendation-grid";
-                grid.style.gridTemplateColumns = "repeat(auto-fill,minmax(min(42%, 165px),1fr))";
-                arrows.forEach(arrow => { arrow.hidden = expand || items.length < 2; });
+                syncArrows();
                 toggle.setAttribute("aria-expanded", String(expand));
                 toggle.textContent = expand ? "Show less" : "Show all";
             };
@@ -143,37 +147,83 @@
 
         function showFeature(items, reasonFor) {
             let index = 0;
+            let artVersion = 0;
             hero.hidden = false;
-            hero.innerHTML = `<img alt="" fetchpriority="high" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% center">
-                <div style="position:absolute;inset:0;background:linear-gradient(90deg,var(--card),transparent 105%),linear-gradient(0deg,var(--card),transparent 80%)"></div>
-                <div style="position:relative;max-width:39rem;min-height:clamp(18rem,28vw,24rem);display:flex;flex-direction:column;justify-content:end">
-                    <div aria-live="polite" aria-atomic="true">
-                        <p class="eyebrow" id="feature-reason"></p>
-                        <h1 class="home-heading" style="font-size:clamp(2.2rem,4.6vw,4.5rem);overflow-wrap:anywhere"></h1>
-                        <p class="player-note" id="feature-meta"></p>
-                        <p id="feature-overview" style="line-height:1.5;max-width:54ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden"></p>
+            hero.innerHTML = `<div class="feature-art"></div>
+                <div class="feature-content">
+                    <div class="feature-copy" aria-live="polite" aria-atomic="true">
+                        <p class="feature-kicker">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 18L10 10 14 14 22 5 M15 5H22V12"/></svg>
+                            <span id="feature-reason"></span>
+                        </p>
+                        <h1></h1>
+                        <p id="feature-meta"></p>
+                        <p id="feature-overview"></p>
                     </div>
-                    <div class="download-actions-content">
-                        <button type="button" class="primary-button" id="feature-play"><span aria-hidden="true">▶</span> Play</button>
-                        <button type="button" class="secondary-button" id="feature-save">+ My List</button>
-                        <button type="button" class="text-button" id="feature-next">Next pick →</button>
+                    <div class="feature-actions">
+                        <button type="button" class="primary-button" id="feature-play">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3.8Q5 1.4 7.2 2.7L21 11q1.7 1 0 2L7.2 21.3Q5 22.6 5 20.2Z"/></svg>Play
+                        </button>
+                        <button type="button" class="secondary-button" id="feature-save">
+                            <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4V20M4 12H20"/></svg>My List
+                        </button>
                     </div>
                     <span id="feature-status" role="status"></span>
+                </div>
+                <div class="feature-controls" role="group" aria-label="Featured titles">
+                    <button type="button" class="arrow" id="feature-prev" aria-label="Previous pick"></button>
+                    ${items.map((item, i) => `<button type="button" class="feature-dot" aria-label="Show ${escape(title(item))}" data-pick="${i}"></button>`).join("")}
+                    <button type="button" class="arrow" id="feature-next" aria-label="Next pick"></button>
                 </div>`;
             const find = selector => hero.querySelector(selector);
             const save = find("#feature-save");
-            const next = find("#feature-next");
+            const controls = find(".feature-controls");
+            const dots = controls.querySelectorAll("[data-pick]");
+            controls.hidden = items.length < 2;
+
+            // Keep the existing frame while the next one decodes. A late
+            // image must never replace a newer selection.
+            async function changeArt(item) {
+                const frame = find(".feature-art");
+                const run = ++artVersion;
+                const image = new Image();
+                image.alt = "";
+                image.fetchPriority = "high";
+                let path = item.backdrop_path || item.poster_path;
+                if (!item.backdrop_path) image.className = "is-poster";
+                if (path) {
+                    const size = item.backdrop_path ? "w1280" : "w500";
+                    image.src = "https://image.tmdb.org/t/p/" + size + path;
+                    try { await image.decode(); } catch { path = null; }
+                }
+                if (run !== artVersion || !frame.isConnected) return;
+                if (!path) return frame.replaceChildren();
+                const previous = frame.lastElementChild;
+                frame.append(image);
+                if (previous) setTimeout(() => previous.remove(), 300);
+            }
+
             function update() {
                 const item = items[index];
-                const img = find("img");
-                img.onerror = () => { img.hidden = true; };
-                img.hidden = !item.backdrop_path;
-                if (item.backdrop_path) img.src = "https://image.tmdb.org/t/p/w1280" + item.backdrop_path;
+                changeArt(item);
+                dots.forEach((dot, i) => dot.setAttribute("aria-pressed", String(i === index)));
                 find("#feature-reason").textContent = reasonFor(item);
                 find("h1").textContent = title(item);
-                find("#feature-meta").textContent = [item.media_type === "movie" ? "Movie" : "TV Show",
-                    mediaDate(item).slice(0, 4), item.vote_average > 0 ? `★ ${Number(item.vote_average).toFixed(1)} on TMDB` : ""].filter(Boolean).join(" · ");
+                find("h1").classList.toggle("long-title", title(item).length > 26);
+                const meta = find("#feature-meta");
+                meta.textContent = [mediaDate(item).slice(0, 4), item.media_type === "movie" ? "Movie" : "TV Show"].join("  ·  ");
+                if (item.vote_average > 0) {
+                    const rating = document.createElement("span");
+                    rating.textContent = `★ ${Number(item.vote_average).toFixed(1)} TMDB`;
+                    meta.prepend(rating);
+                }
                 find("#feature-overview").textContent = item.overview || "";
+                const copy = find(".feature-copy");
+                if (copy.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                    copy.getAnimations().forEach(animation => animation.cancel());
+                    copy.animate([{ opacity: .4, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
+                        { duration: 210, easing: "cubic-bezier(.2,.75,.25,1)" });
+                }
                 find("#feature-play").onclick = () => play(item.id, item.media_type);
                 find("#feature-status").textContent = "";
                 save.onclick = async () => {
@@ -184,19 +234,27 @@
                         return;
                     }
                     if (!account.isSignedIn()) return account.openAuth("signin");
-                    save.disabled = next.disabled = true;
+                    save.disabled = controls.inert = true;
                     try {
                         await account.saveTitle({ type: item.media_type, id: item.id, title: title(item), poster_path: item.poster_path });
                         feedback.textContent = "Added to My List.";
                     } catch {
                         feedback.textContent = "Couldn’t save this title. Try again.";
                     } finally {
-                        save.disabled = next.disabled = false;
+                        save.disabled = controls.inert = false;
                     }
                 };
             }
-            next.hidden = items.length < 2;
-            next.onclick = () => { index = (index + 1) % items.length; update(); };
+            controls.onclick = event => {
+                const button = event.target.closest("button");
+                if (!button) return;
+                const step = button.id === "feature-prev" ? -1 : 1;
+                const target = button.hasAttribute("data-pick") ? Number(button.dataset.pick)
+                    : (index + step + items.length) % items.length;
+                if (target === index) return;
+                index = target;
+                update();
+            };
             update();
         }
 
@@ -212,6 +270,7 @@
             top.replaceChildren();
             more?.replaceChildren();
             if (hero) { hero.hidden = true; hero.replaceChildren(); }
+            status.dataset.loading = "";
             status.textContent = "Finding picks for you…";
             const used = new Set([...watched, ...queued].map(key));
             const candidates = watched.slice(0, 3);
@@ -238,6 +297,7 @@
             const picks = take(filtered, used, hero ? 13 : 12);
             const personalized = picks.some(item => personal.includes(item));
             const reason = personalized ? "Picked for you" : "Top picks this week";
+            delete status.dataset.loading;
             status.textContent = "";
             if (hero && picks.length) {
                 const featured = picks.shift();

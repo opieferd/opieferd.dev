@@ -10,7 +10,7 @@
     const cache = new Map();
     const panel = document.createElement("div");
     panel.className = "title-preview";
-    panel.setAttribute("aria-hidden", "true");
+    panel.inert = true;
     document.body.append(panel);
     let card = null, showTimer = 0, hideTimer = 0, version = 0;
 
@@ -69,44 +69,61 @@
                 </div>
                 ${media?.genres?.length ? `<div class="title-preview-genres">${media.genres.slice(0, 3).map(g => `<span>${escape(g.name)}</span>`).join("")}</div>` : ""}
                 <p class="title-preview-overview">${escape(media?.overview || "No description available.")}</p>
-                <div class="title-preview-actions"><button type="button" class="primary-button" data-preview-play><span aria-hidden="true">▶</span> Play</button></div>
+                <div class="title-preview-actions"><button type="button" class="primary-button" data-preview-play><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3L21 12 5 21Z"/></svg>Play</button></div>
             </div>`;
     }
 
     // Open only when the details and backdrop are ready, so nothing swaps
-    // after the panel appears. Moving between cards glides the open panel.
+    // after the panel appears. Position changes use transform, never top/left.
     async function show(target) {
         const run = ++version;
-        card = target;
         const media = await details(target.dataset.type, target.dataset.id);
         await ready(artFor(target, media));
-        if (run !== version || card !== target) return;
-        const sliding = panel.classList.contains("is-open");
+        if (run !== version || !target.isConnected) return;
+        card = target;
+        panel.inert = false;
+        const before = panel.classList.contains("is-open") ? panel.getBoundingClientRect() : null;
         render(target, media);
-        panel.classList.toggle("is-sliding", sliding);
         place(target);
         panel.classList.add("is-open");
+        if (before && panel.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            panel.getAnimations().forEach(animation => animation.cancel());
+            const after = panel.getBoundingClientRect();
+            const offset = `translate(${before.left - after.left}px, ${before.top - after.top}px)`;
+            panel.animate([{ transform: offset }, { transform: "none" }], { duration: 160, easing: "ease-out" });
+        }
     }
 
     function hide() {
+        clearTimeout(showTimer);
+        clearTimeout(hideTimer);
         version++;
         card = null;
-        panel.classList.remove("is-open", "is-sliding");
+        panel.inert = true;
+        panel.classList.remove("is-open");
     }
 
     document.addEventListener("mouseover", event => {
         const target = event.target.closest(".recommendation-card");
-        if (target && target === card) { clearTimeout(hideTimer); return; }
+        if (target && target.contains(event.relatedTarget)) return;
+        version++;
+        if (panel.contains(event.target) || (target && target === card)) {
+            clearTimeout(showTimer);
+            clearTimeout(hideTimer);
+            return;
+        }
         if (!target || !target.dataset.id) return;
-        details(target.dataset.type, target.dataset.id);
+        // The custom preview replaces the delayed native tooltip.
+        target.removeAttribute("title");
         clearTimeout(showTimer);
         clearTimeout(hideTimer);
-        showTimer = setTimeout(() => show(target), panel.classList.contains("is-open") ? 90 : 450);
+        showTimer = setTimeout(() => show(target), panel.classList.contains("is-open") ? 90 : 320);
     });
     document.addEventListener("mouseout", event => {
         const from = event.target.closest(".recommendation-card, .title-preview");
         if (!from || from.contains(event.relatedTarget)) return;
         if (event.relatedTarget?.closest?.(".title-preview") || (card && event.relatedTarget?.closest?.(".recommendation-card") === card)) return;
+        version++;
         clearTimeout(showTimer);
         hideTimer = setTimeout(hide, 160);
     });
@@ -116,6 +133,9 @@
         hide();
         target.click();
     });
-    addEventListener("scroll", hide, { passive: true, capture: true });
+    addEventListener("resize", hide);
+    addEventListener("scroll", event => {
+        if (event.target !== panel) hide();
+    }, { passive: true, capture: true });
     addEventListener("keydown", event => { if (event.key === "Escape") hide(); });
 })();

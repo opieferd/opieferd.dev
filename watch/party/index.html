@@ -30,12 +30,11 @@
     <meta http-equiv="Content-Security-Policy" content="frame-src 'self' https://vidrock.to https://vidsrc.sh https://vidlink.pro https://vaplayer.ru https://cinesrc.st https://vixsrc.to; connect-src 'self' https://api.themoviedb.org https://api.jikan.moe https://image.tmdb.org https://ykipenudpfnzbgmxrepi.supabase.co; object-src 'none'; base-uri 'self';">
     <link rel="icon" type="image/png" href="https://opieferd.dev/favicon.png">
     <link rel="manifest" href="../../manifest.webmanifest">
-    <link rel="stylesheet" href="../watching.css?v=20261105-history">
-    <link rel="stylesheet" href="../accounts.css?v=202610230052">
-    <link rel="stylesheet" href="../../subpage-enhancements.css?v=202610230052">
-    <link rel="stylesheet" href="party.css?v=202610230052">
-    <link rel="stylesheet" href="../watch-2026.css">
-    <link rel="stylesheet" href="../preview.css?v=20261222">
+    <link rel="stylesheet" href="../identity.css">
+    <link rel="stylesheet" href="../watching.css?v=cinema1">
+    <link rel="stylesheet" href="../accounts.css?v=cinema1">
+    <link rel="stylesheet" href="party.css?v=cinema1">
+    <link rel="stylesheet" href="../preview.css?v=cinema1">
 </head>
 <body data-page="party">
     <noscript>
@@ -46,32 +45,17 @@
     </noscript>
 
     <div class="watch-app-layout">
-        <aside class="watch-sidebar" id="watch-sidebar" aria-label="Watch navigation">
-            <button id="sidebar-toggle-btn" class="sidebar-collapse-toggle" type="button" aria-label="Collapse sidebar" title="Toggle sidebar">
-                <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M8 2L4 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-            </button>
-            <div class="sidebar-brand">
-                <a href="../" class="brand-link" title="OPwatch Home">
-                    <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></span>
-                    <div class="brand-text"><span class="brand-title">OPwatch</span><span class="brand-badge">Stream</span></div>
-                </a>
-                <a href="../../" class="sidebar-back-link" title="Return to opieferd.dev"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg><span>opieferd.dev</span></a>
-            </div>
-            <nav class="sidebar-nav" aria-label="Main menu"></nav>
-            <script src="../navigation.js?v=20261213"></script>
-
-            <div class="sidebar-footer"><button id="sidebar-settings-btn" class="sidebar-footer-btn" type="button" title="Content rating settings">Settings</button></div>
-        </aside>
+        <header class="masthead">
+            <a href="../" class="brand-link" aria-label="OPwatch home">
+                <img src="../mark.svg" width="36" height="36" alt="">OPwatch
+            </a>
+            <nav class="watch-nav" aria-label="Main menu"></nav>
+            <script src="../navigation.js?v=cinema1"></script>
+        </header>
         <div class="watch-main-content">
             <main class="watching-page party-page">
                 <header class="page-header">
-                    <p class="eyebrow">opieferd.dev / watch / party</p>
-                    <div class="home-brand-hero">
-                        <div class="home-brand-badge">
-                            <span class="home-brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></span>
-                            <div class="home-brand-meta"><span class="home-brand-name">Watch Parties</span><span class="brand-badge">Sync playback together</span></div>
-                        </div>
-                    </div>
+                    <h1>Watch Parties</h1>
                     <p class="intro">Host a public party anyone can join, or start a private party and share a 6‑character code. Playback stays in sync across every viewer.</p>
                 </header>
 
@@ -180,6 +164,6 @@
     <script src="../accounts.js?v=20261213"></script>
     <script src="party.js?v=202610230052"></script>
     <script src="../ads.js?v=20261213"></script>
-    <script src="../preview.js?v=20261222" defer></script>
+    <script src="../preview.js?v=cinema1" defer></script>
 </body>
 </html>

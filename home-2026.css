@@ -4,7 +4,7 @@
   --muted:#aaa49a;
   --line:#3a3125;
   --panel:#14120f;
-  --mono:'DM Mono',monospace
+  --mono:ui-monospace,monospace
 }
 * {
   box-sizing:border-box
@@ -20,15 +20,7 @@ body {
   font-family:Inter,system-ui,sans-serif;
   overflow-x:hidden
 }
-body::before {
-  content:"";
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  z-index:-1;
-  background:radial-gradient(circle at 80% 10%,rgba(235,175,54,.09),transparent 30%),linear-gradient(rgba(255,255,255,.012) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.012) 1px,transparent 1px);
-  background-size:auto,64px 64px,64px 64px
-}
+
 .container {
   width:min(100% - 3rem,1240px);
   max-width:none;
@@ -158,16 +150,7 @@ body::before {
   gap:.7rem;
   margin:0 0 1.5rem
 }
-.pulse-dot {
-  display:inline-block;
-  flex:none;
-  width:8px;
-  height:8px;
-  background:var(--orange);
-  border-radius:50%;
-  box-shadow:0 0 0 5px rgba(235,175,54,.12);
-  animation:pulse 2s ease-in-out infinite
-}
+.pulse-dot { display: none; }
 .hero h1 {
   font-size:clamp(4rem,7.6vw,7.25rem);
   line-height:.98;
@@ -239,81 +222,6 @@ h1 em,h2 em {
   place-items:center;
   isolation:isolate
 }
-.hero-art::before {
-  content:"";
-  position:absolute;
-  width:min(72%,310px);
-  aspect-ratio:1;
-  background:var(--orange);
-  filter:blur(100px);
-  opacity:.18;
-  z-index:-1
-}
-.orbit {
-  position:absolute;
-  aspect-ratio:1;
-  border:1px solid #6b5129;
-  border-radius:50%
-}
-.orbit-one {
-  width:min(95%,450px)
-}
-.orbit-two {
-  width:min(74%,350px);
-  border-style:dashed;
-  opacity:.65;
-  animation:spin 36s linear infinite
-}
-.hero-art .avatar {
-  width:min(62%,285px);
-  height:auto;
-  aspect-ratio:1;
-  margin:0;
-  border:8px solid #242016;
-  background:#221a10;
-  box-shadow:0 0 0 1px var(--orange),0 24px 80px #0008,0 0 80px #ebaf3635;
-  animation:none;
-  overflow:hidden;
-  position:relative;
-  z-index:1
-}
-.hero-art .avatar-gif {
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  border-radius:50%;
-  filter:saturate(.85)
-}
-.orbit-label {
-  position:absolute;
-  color:var(--orange);
-  background:#17140e;
-  border:1px solid #55452c;
-  padding:.6rem .8rem;
-  z-index:2
-}
-.orbit-label-top {
-  top:7%;
-  left:0
-}
-.orbit-label-bottom {
-  right:-1%;
-  bottom:10%
-}
-.spark {
-  position:absolute;
-  color:var(--orange);
-  font-size:2rem
-}
-.spark-one {
-  top:17%;
-  right:8%
-}
-.spark-two {
-  bottom:13%;
-  left:10%;
-  font-size:1.4rem
-}
 .section-divider {
   display:flex;
   align-items:center;
@@ -334,7 +242,7 @@ h1 em,h2 em {
   border-bottom:1px solid var(--line)
 }
 .editorial-card {
-  background:#0b0a08!important;
+  background:var(--bg)!important;
   border:0!important;
   border-radius:0!important;
   padding:5rem 4rem 5rem 0!important;
@@ -655,7 +563,7 @@ h1 em,h2 em {
   flex:1;
   max-width:none;
   margin:0!important;
-  background:#17140f!important;
+  background:var(--panel)!important;
   border:1px solid var(--line)!important;
   box-shadow:none!important
 }
@@ -869,8 +777,8 @@ a:focus-visible,button:focus-visible {
 }
 .has-motion .editorial-card,.has-motion .project-card,.has-motion .connect-section {
   opacity:0;
-  translate:0 18px;
-  transition:opacity .65s ease,translate .65s ease,transform .3s,border-color .3s,box-shadow .3s
+  translate:0 6px;
+  transition:opacity var(--enter),translate var(--enter),transform var(--press),border-color var(--press)
 }
 .has-motion .editorial-card.is-visible,.has-motion .project-card.is-visible,.has-motion .connect-section.is-visible {
   opacity:1;
@@ -970,19 +878,4 @@ a:focus-visible,button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .orange-emblem { transition: none; }
   .opie-orange-swatch:hover .orange-emblem { rotate: none; scale: none; }
-}
-
-/* Hide the browser's viewport scrollbar. Scrolling remains fully enabled.
-   Keep nested scrollable panels and custom scroll indicators untouched. */
-html,
-body {
-  scrollbar-width: none; /* Firefox and modern Chromium */
-  -ms-overflow-style: none; /* legacy Edge / IE */
-}
-
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
 }
