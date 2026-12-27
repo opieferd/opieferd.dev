@@ -1,102 +1,95 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <!-- Share card: Discord, Slack, WhatsApp, X and other Open Graph clients -->
-    <link rel="canonical" href="https://opieferd.dev/magic/">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="opieferd">
-    <meta property="og:url" content="https://opieferd.dev/magic/">
-    <meta property="og:title" content="Glyph Atelier — opieferd">
-    <meta property="og:description" content="Draw magical sigils, combine elements, and cast original spells in an interactive magic atelier.">
-    <meta property="og:image" content="https://opieferd.dev/social-previews/magic.png">
-    <meta property="og:image:secure_url" content="https://opieferd.dev/social-previews/magic.png">
-    <meta property="og:image:type" content="image/png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="The Glyph Atelier interactive magic drawing lab">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="https://opieferd.dev/magic/">
-    <meta name="twitter:title" content="Glyph Atelier — opieferd">
-    <meta name="twitter:description" content="Draw magical sigils, combine elements, and cast original spells in an interactive magic atelier.">
-    <meta name="twitter:image" content="https://opieferd.dev/social-previews/magic.png">
-    <meta name="twitter:image:alt" content="The Glyph Atelier interactive magic drawing lab">
-
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0a08">
+  <title>Glyph Atelier — opieferd</title>
   <meta name="description" content="Glyph Atelier: a little interactive magic lab on opieferd.dev. Learn manga-reference sigils, compose magical circles, and inspect the recognition engine.">
-  <title>Glyph Atelier ✧ opieferd</title>
+  <meta name="theme-color" content="#EBAF36">
   <link rel="icon" type="image/png" href="../favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../home-2026.css?v=hide-native-scrollbar-1">
-  <link rel="stylesheet" href="css/magic.css?v=20261031">
-  <link rel="stylesheet" href="css/atelier.css?v=cast-accuracy-3">
+  <link rel="preload" href="../assets/fonts/recursive-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../site.css?v=20261227">
+  <link rel="stylesheet" href="css/magic.css?v=20261227">
+  <link rel="stylesheet" href="css/atelier.css?v=20261227">
+  <!-- Share card: Discord, Slack, WhatsApp, X and other Open Graph clients -->
+  <link rel="canonical" href="https://opieferd.dev/magic/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="opieferd">
+  <meta property="og:url" content="https://opieferd.dev/magic/">
+  <meta property="og:title" content="Glyph Atelier — opieferd">
+  <meta property="og:description" content="Draw magical sigils, combine elements, and cast original spells in an interactive magic atelier.">
+  <meta property="og:image" content="https://opieferd.dev/social-previews/magic.png">
+  <meta property="og:image:secure_url" content="https://opieferd.dev/social-previews/magic.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Glyph Atelier interactive magic drawing lab">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://opieferd.dev/magic/">
+  <meta name="twitter:title" content="Glyph Atelier — opieferd">
+  <meta name="twitter:description" content="Draw magical sigils, combine elements, and cast original spells in an interactive magic atelier.">
+  <meta name="twitter:image" content="https://opieferd.dev/social-previews/magic.png">
+  <meta name="twitter:image:alt" content="The Glyph Atelier interactive magic drawing lab">
 </head>
-<body>
-<div class="container">
-  <header class="topbar">
-    <a class="wordmark" href="../" aria-label="opieferd home"><span class="wordmark-symbol">✳</span> opieferd<span class="wordmark-dot">.</span></a>
-    <nav class="magic-nav" aria-label="Magic lab navigation">
-      <a href="../#web-games">← Web games</a>
-      <a href="#lessons">Grimoire</a>
-      <a href="#workbench">Draw seals</a>
-    </nav>
-  </header>
-  <main class="magic-main">
-    <div class="magic-hero">
-      <div class="magic-hero-copy">
-        <div class="magic-kicker">✦ an experiment in drawing spells / 01</div>
-        <h1>Glyph <em>Atelier.</em></h1>
-        <p class="magic-lead">Based on the magical language of Witch Hat Atelier. Learn elemental sigils, rotate directional signs, and weave magic through nested rings. Closing the <strong>outermost</strong> ring is the only way to cast.</p>
-      </div>
-      <div class="magic-seal-mark" aria-hidden="true"><span>✳</span></div>
-    </div>
+<body class="magic-page">
+<a class="skip-link" href="#workbench">Skip to the drawing area</a>
+<header class="site-header">
+  <a class="wordmark" href="../" aria-label="opieferd home">opieferd</a>
+  <nav class="site-nav" aria-label="Glyph Atelier">
+    <a href="#lessons">Sigils</a>
+    <a href="#recipes">Recipes</a>
+    <a href="../#web-games">Games</a>
+  </nav>
+</header>
+<div class="magic-hero">
+  <h1>Glyph Atelier</h1>
+  <p class="magic-lead">Draw spells in the magical language of Witch Hat Atelier. Learn the elemental sigils, rotate directional signs, and nest rings inside each other. Closing the <strong>outermost</strong> ring is the only way to cast.</p>
+</div>
+<main class="magic-main">
     <div class="magic-layout" id="workbench">
       <div class="magic-panel magic-drawing-panel">
         <div class="magic-heading">
-          <h2>Your parchment <span aria-hidden="true">✧</span></h2>
+          <h2>Your parchment</h2>
           <span class="magic-pill" id="magic-strokes">0 strokes</span>
         </div>
         <div class="magic-canvas-wrap">
           <canvas id="magic-ink" aria-label="Draw a magical seal with your mouse, pen, or finger">This game requires a canvas-enabled browser.</canvas>
           <canvas id="magic-debug-layer" aria-hidden="true"></canvas>
-          <div class="magic-canvas-hud" aria-hidden="true">01 inscribe → 02 focus / rotate → 03 close outer ring</div>
+          <div class="magic-canvas-hud" aria-hidden="true">Draw sigils, add signs, then close the outer ring</div>
         </div>
         <div class="magic-actions">
-          <button class="magic-btn" type="button" id="magic-undo">↶ Undo</button>
+          <button class="magic-btn" type="button" id="magic-undo">Undo</button>
           <button class="magic-btn" type="button" id="magic-clear">Clear</button>
-          <button class="magic-btn" type="button" id="magic-demo">▶ Load example</button>
-          <button class="magic-btn" type="button" id="magic-trace" disabled>✎ Trace recipe</button>
-          <button class="magic-btn magic-btn-primary" type="button" id="magic-freeform">✦ Try your own</button>
-          <button class="magic-btn" type="button" id="magic-save">⬇ Save glyph PNG</button>
+          <button class="magic-btn" type="button" id="magic-demo">Load example</button>
+          <button class="magic-btn" type="button" id="magic-trace" disabled>Trace recipe</button>
+          <button class="magic-btn magic-btn-primary" type="button" id="magic-freeform">Try your own</button>
+          <button class="magic-btn" type="button" id="magic-save">Save glyph PNG</button>
           <button class="magic-btn" type="button" id="magic-sound-toggle" aria-pressed="true" aria-label="Mute casting sound">🔊 Sound on</button>
-          <button class="magic-btn" type="button" id="magic-guide" aria-pressed="true">◌ Guides</button>
-          <button class="magic-btn" type="button" id="magic-focus-ring" title="Add a smaller focusing circle inside the outer casting ring">◎ Focus ring</button>
-          <button class="magic-btn" type="button" id="magic-link-pen" aria-pressed="false" title="Draw one directed link from the center of one sign to the center of another sign">↗ Link pen</button>
-          <label class="magic-rotation-label" for="magic-rotation">↻ Rotate sample
+          <button class="magic-btn" type="button" id="magic-guide" aria-pressed="true">Guides</button>
+          <button class="magic-btn" type="button" id="magic-focus-ring" title="Add a smaller focusing circle inside the outer casting ring">Focus ring</button>
+          <button class="magic-btn" type="button" id="magic-link-pen" aria-pressed="false" title="Draw one directed link from the center of one sign to the center of another sign">Link pen</button>
+          <label class="magic-rotation-label" for="magic-rotation">Rotate sample
             <select id="magic-rotation" disabled aria-label="Rotate the first modifier sign in a loaded example">
               <option value="0">0°</option><option value="45">45°</option><option value="90">90°</option><option value="135">135°</option>
               <option value="180">180°</option><option value="225">225°</option><option value="270">270°</option><option value="315">315°</option>
             </select>
           </label>
         </div>
-        <p class="magic-mobile-tip">✎ Use your finger or stylus on the parchment. Scroll the page outside the drawing area; portrait mode gives you more room to draw.</p>
+        <p class="magic-mobile-tip">Use your finger or stylus on the parchment. Scroll the page outside the drawing area; portrait mode gives you more room to draw.</p>
         <div class="magic-trace-progress" id="magic-trace-progress" hidden aria-live="polite"></div>
-        <div class="magic-ring-state" id="magic-ring-state" role="status" aria-live="polite">◌ Magic prepared — awaiting ring</div>
+        <div class="magic-ring-state" id="magic-ring-state" role="status" aria-live="polite">Magic prepared — awaiting ring</div>
         <p class="magic-status" id="magic-status" aria-live="polite">Draw a sigil and signs, then experiment with sign containment or the Link pen. Close the outermost circle last to cast.</p>
       </div>
       <aside class="magic-panel magic-reading-panel">
         <div class="magic-heading">
-          <h2>Spell reading</h2><span class="magic-pill">live laboratory</span>
+          <h2>Spell reading</h2>
         </div>
         <div class="magic-output" id="magic-result" aria-live="polite">
-          <div class="magic-output-emoji">📜</div><h3>Awaiting a spell</h3><p>Draw a seal and cast it to see your results.</p>
+          <div class="magic-output-emoji"></div><h3>Awaiting a spell</h3><p>Draw a seal and cast it to see your results.</p>
         </div>
         <div class="magic-subhead">
           <h3>Collected discoveries</h3>
-          <button class="magic-btn" id="magic-reset-book" type="button" style="min-height:32px;padding:.35rem .6rem;font-size:.7rem">Reset</button>
+          <button class="magic-btn" id="magic-reset-book" type="button" >Reset</button>
         </div>
         <p class="magic-note">Your grimoire is divided into three chapters. Switch chapters to keep your studies manageable.</p>
         <div class="magic-tier-tabs magic-book-tabs" id="magic-book-tabs" role="tablist" aria-label="Grimoire level"></div>
@@ -105,8 +98,8 @@
     </div>
     <div class="magic-lessons" id="lessons">
       <div class="magic-section-head">
-        <div><span class="magic-mini">02 / primary tetrad and modifier signs</span><h2>Learn the <em>sigils.</em></h2></div>
-        <p>13 symbols · 4 elements · 6 reference-based signs · 3 experimental signs</p>
+        <div><h2>Learn the sigils</h2></div>
+        <p>4 elements, 6 signs from the manga, and 3 experimental signs.</p>
       </div>
       <div class="magic-lessons-grid" id="magic-lessons-grid"></div>
       <div class="magic-lesson-details">
@@ -114,30 +107,30 @@
           <span class="magic-mini" id="lesson-role">Central sigil</span>
           <h3 id="lesson-name" style="margin:.35rem 0;font-size:1.18rem">🌬️ Wind</h3>
           <p id="lesson-steps">Copy each stroke individually. The recognizer will group them automatically.</p>
-          <a id="lesson-source" href="https://witchhatatelier.telepedia.net/wiki/Sigils_Explained" rel="noopener noreferrer" target="_blank" style="font:.73rem var(--mono);color:#ebaf36">Reference sigils ↗</a>
-          <p id="lesson-credit" class="magic-note" style="font-size:.7rem;margin:.4rem 0 0">Reference illustration: Independent Witch Hat Atelier Wiki.</p>
+          <a id="lesson-source" href="https://witchhatatelier.telepedia.net/wiki/Sigils_Explained" rel="noopener noreferrer" target="_blank" style="color:#ebaf36">Reference sigils</a>
+          <p id="lesson-credit" class="magic-note" style="margin:.4rem 0 0">Reference illustration: Independent Witch Hat Atelier Wiki.</p>
         </div>
-        <button class="magic-btn magic-btn-primary" type="button" id="lesson-demo">Load this seal ↗</button>
+        <button class="magic-btn magic-btn-primary" type="button" id="lesson-demo">Load this seal</button>
       </div>
-      <div class="magic-learning-note"><span>◎ <strong>Circle grammar:</strong> An inner ring can focus a working, but won't cast. Tilt or rotate asymmetric signs to redirect magic. Complete the <strong>outermost</strong> ring to release it.</span><a href="#recipes">Study recipes ↓</a></div>
-      <div class="magic-learning-note"><span>✦ Study the reference-inspired sigils and modifier signs one stroke at a time. There's no Finish button: the interpreter groups the separate pen strokes automatically. <b>Leave the outer circle open while preparing a spell</b>, then connect its endpoints to cast.</span><a href="../magic-original/">Play original sigils ↗</a></div>
+      <div class="magic-learning-note"><span><strong>Circle grammar:</strong> An inner ring can focus a working, but won't cast. Tilt or rotate asymmetric signs to redirect magic. Complete the <strong>outermost</strong> ring to release it.</span><a href="#recipes">Study recipes</a></div>
+      <div class="magic-learning-note"><span>Study the reference-inspired sigils and modifier signs one stroke at a time. There's no Finish button: the interpreter groups the separate pen strokes automatically. <b>Leave the outer circle open while preparing a spell</b>, then connect its endpoints to cast.</span><a href="../magic-original/">Play original sigils</a></div>
       <p class="magic-note" style="margin-top:.6rem">Sigil illustrations: <a href="https://witchhatatelier.telepedia.net/wiki/File:Fire_sigil.png" target="_blank" rel="noopener noreferrer">Fire</a>, <a href="https://witchhatatelier.telepedia.net/wiki/File:Water.png" target="_blank" rel="noopener noreferrer">Water</a>, <a href="https://witchhatatelier.telepedia.net/wiki/File:Earth.png" target="_blank" rel="noopener noreferrer">Earth</a>, and <a href="https://witchhatatelier.telepedia.net/wiki/File:Wind_(redirect).png" target="_blank" rel="noopener noreferrer">Wind</a> are credited to Chromatic Flare and, for the current Earth version, Bleuseil. See each wiki file page for licensing and source history.</p>
-      <p class="magic-note" style="margin-top:1rem">Unofficial Witch Hat Atelier fan study. The four fundamental sigils use attributed wiki illustrations; their interactive templates are simplified. Veer, Orbit and Fork, rotation rules, nested-ring amplification, directed links, containment, and combination outcomes are experimental game mechanics, not canon. <a style="color:#ebaf36" href="https://witchhatatelier.telepedia.net/wiki/Sigils_Explained" target="_blank" rel="noopener noreferrer">Read Sigils Explained ↗</a></p>
+      <p class="magic-note" style="margin-top:1rem">Unofficial Witch Hat Atelier fan study. The four fundamental sigils use attributed wiki illustrations; their interactive templates are simplified. Veer, Orbit and Fork, rotation rules, nested-ring amplification, directed links, containment, and combination outcomes are experimental game mechanics, not canon. <a style="color:#ebaf36" href="https://witchhatatelier.telepedia.net/wiki/Sigils_Explained" target="_blank" rel="noopener noreferrer">Read Sigils Explained</a></p>
     </div>
     <section class="magic-combos" id="recipes">
       <div class="magic-section-head">
-        <div><span class="magic-mini">03 / example spellwork</span><h2>Try these <em>circles.</em></h2></div>
+        <div><h2>Try these circles</h2></div>
         <p>Select a recipe to trace its full design. Or choose Load example to test a prepared seal.</p>
       </div>
       <div class="magic-tier-tabs" id="magic-tier-tabs" role="tablist" aria-label="Spell recipe difficulty"></div>
       <p class="magic-note magic-tier-description" id="magic-tier-description">Beginner — start with a single element.</p>
       <div class="magic-recipes-grid" id="magic-recipes-grid"></div>
       <div class="magic-spatial-lesson" id="magic-spatial-lesson">
-        <div><span class="magic-mini">advanced / spatial spell grammar</span><h3>Placement is part of the spell.</h3></div>
+        <div><h3>Placement is part of the spell.</h3></div>
         <div class="magic-spatial-steps">
-          <p><strong>⊙ Enclose:</strong> Trace a large Expansion sign, then draw a smaller Orbit sign <em>inside it</em>. This changes how the signs combine.</p>
-          <p><strong>↗ Connect:</strong> Draw two separate signs, choose <strong>Link pen</strong>, and draw a line <em>from the first sign to the second</em>. Reversing that line changes the spell.</p>
-          <p><strong>◌ Activate:</strong> Leave the outer ring open while you experiment. Close the ring to cast and inspect the resulting relationship graph.</p>
+          <p><strong>Enclose:</strong> Trace a large Expansion sign, then draw a smaller Orbit sign <em>inside it</em>. This changes how the signs combine.</p>
+          <p><strong>Connect:</strong> Draw two separate signs, choose <strong>Link pen</strong>, and draw a line <em>from the first sign to the second</em>. Reversing that line changes the spell.</p>
+          <p><strong>Activate:</strong> Leave the outer ring open while you experiment. Close the ring to cast and inspect the resulting relationship graph.</p>
         </div>
         <p class="magic-note">These spatial mechanics and named examples are original game experiments, not established Witch Hat Atelier canon.</p>
       </div>
@@ -145,7 +138,7 @@
     </section>
     <div class="magic-panel magic-debug-section">
       <div class="magic-debug-top">
-        <div><span class="magic-mini">04 / developer tools</span><h2 style="margin:.4rem 0 0">Recognition lens</h2></div>
+        <div><h2 style="margin:.4rem 0 0">Recognition lens</h2></div>
         <div class="magic-mode-switch" role="group" aria-label="Drawing debug mode">
           <button class="magic-mode" data-mode="practice" type="button" aria-pressed="true">Practice</button>
           <button class="magic-mode" data-mode="inspect" type="button" aria-pressed="false">Inspect</button>
@@ -172,18 +165,17 @@
           <div id="magic-json-wrap" hidden style="margin-top:1rem">
             <h3>Seal AST + spell IR</h3>
             <pre class="magic-json" id="magic-json">{}</pre>
-            <div class="magic-actions"><button class="magic-btn" id="magic-export" type="button">↓ Export debug JSON</button></div>
+            <div class="magic-actions"><button class="magic-btn" id="magic-export" type="button">Export debug JSON</button></div>
           </div>
         </div>
       </div>
     </div>
   </main>
   <footer class="magic-foot">
-    <span>© 2026 opieferd · Unofficial fan-built magic lab · <a href="../magic-original/">Original version ↗</a></span>
-    <span class="magic-sfx-credit">Casting SFX: <a href="https://freesound.org/people/jmd4252010/sounds/761460/" rel="noopener noreferrer" target="_blank">jmd4252010 on Freesound</a> · user-supplied sound</span>
-    <a href="../#web-games">← Back to my web games</a>
+    <span>© 2026 opieferd. Unofficial fan-made game. <a href="../magic-original/">Original version</a></span>
+    <span class="magic-sfx-credit">Casting SFX: <a href="https://freesound.org/people/jmd4252010/sounds/761460/" rel="noopener noreferrer" target="_blank">jmd4252010 on Freesound</a></span>
+    <a href="../#web-games">Back to my web games</a>
   </footer>
-</div>
-<script type="module" src="js/atelier-app.js?v=short-names-1"></script>
+<script type="module" src="js/atelier-app.js?v=20261227"></script>
 </body>
 </html>

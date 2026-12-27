@@ -30,7 +30,7 @@ function requestPaint(){
  paintQueued=true;
  requestAnimationFrame(()=>{paintQueued=false;draw();});
 }
-function draw(){const{w,h}=size();ctx.clearRect(0,0,w,h);ctx.shadowColor="#ebaf3675";ctx.shadowBlur=10;for(const s of strokes)poly(ctx,s,w,h,s.intent==="connector"?"#81cfe9":"#f1c980",3.1);if(active)poly(ctx,active,w,h,linkMode?"#81dcfa":"#ffdda1",3.2);ctx.shadowBlur=0;$("magic-strokes").textContent=strokes.length+" strokes · "+analysis.recognized.length+" detected";debugPaint();}
+function draw(){const{w,h}=size();ctx.clearRect(0,0,w,h);ctx.shadowColor="#ebaf3675";ctx.shadowBlur=0;for(const s of strokes)poly(ctx,s,w,h,s.intent==="connector"?"#81cfe9":"#f1c980",3.1);if(active)poly(ctx,active,w,h,linkMode?"#81dcfa":"#ffdda1",3.2);ctx.shadowBlur=0;$("magic-strokes").textContent=strokes.length+" strokes, "+analysis.recognized.length+" detected";debugPaint();}
 function guidePaths(sym){const sigil=sym.role==="sigil",cx=.5,cy=sigil?.51:.24,z=sigil?.28:.145;return sym.paths.map(s=>s.map(([x,y])=>({x:cx+(x-50)*z/100,y:cy+(y-50)*z/100})));}
 function debugPaint(){const{w,h}=size();ox.clearRect(0,0,w,h);
 if(showGuide&&!casted){
@@ -44,7 +44,7 @@ if(showGuide&&!casted){
   });
   if(next<traceTemplate.length){
    const path=traceTemplate[next],p=path?.[0];
-   if(p){ox.save();ox.fillStyle="#ebaf36";ox.shadowColor="#f5bb58";ox.shadowBlur=12;
+   if(p){ox.save();ox.fillStyle="#ebaf36";ox.shadowColor="#f5bb58";ox.shadowBlur=0;
     ox.beginPath();ox.arc(p.x*w,p.y*h,5,0,Math.PI*2);ox.fill();
     ox.fillStyle="#f9e4b8";ox.font="12px 'DM Mono',monospace";
     ox.fillText(String(next+1),Math.min(p.x*w+10,w-38),Math.max(14,p.y*h-10));ox.restore();}
@@ -72,7 +72,7 @@ if(analysis.pendingRing&&!analysis.boundary){
  const stroke=analysis.strokes[analysis.pendingRing.strokeIndex],endpoints=[stroke?.[0],stroke?.at(-1)].filter(Boolean);
  if(endpoints.length===2){
   poly(ox,endpoints,w,h,"#ffc970a8",1.7,[3,5]);
-  for(const p of endpoints){ox.save();ox.fillStyle="#ffc970";ox.shadowColor="#ebaf36";ox.shadowBlur=11;ox.beginPath();ox.arc(p.x*w,p.y*h,5.5,0,Math.PI*2);ox.fill();ox.restore();}
+  for(const p of endpoints){ox.save();ox.fillStyle="#ffc970";ox.shadowColor="#ebaf36";ox.shadowBlur=0;ox.beginPath();ox.arc(p.x*w,p.y*h,5.5,0,Math.PI*2);ox.fill();ox.restore();}
  }
 }
 const graph=analysis.spatial||{links:[],contains:[]};
@@ -150,7 +150,7 @@ function refresh({checkClosure=false}={}){
   if(analysis.ir.castSucceeded){
    castEffects.play(analysis.ir.elements,analysis.ir.power,analysis.ir.rings?.outer||analysis.boundary);
    save();if(analysis.ir.tier!==selectedTier)setTier(analysis.ir.tier);
-   status.textContent="✦ Circle closed! "+analysis.ir.output.title+" was cast automatically.";
+   status.textContent="Circle closed! "+analysis.ir.output.title+" was cast automatically.";
   }else{
    castEffects.playMiscast(analysis.ir.elements,analysis.ir.power,analysis.ir.rings?.outer||analysis.boundary,analysis.ir.castOutcome);
    status.textContent=analysis.ir.castOutcome==="lost-control"
@@ -164,7 +164,7 @@ function refresh({checkClosure=false}={}){
   else status.textContent="Draw elemental sigils and modifier signs first, then close a large circle around them.";
  }
  const ringStatus=$("magic-ring-state");
- ringStatus.textContent=casted?(analysis.ir.castSucceeded?"✦ Ring sealed — spell activated":"⚠ Ring sealed — unstable magic"):analysis.pendingRing?"◌ Ring open — connect endpoints":"◌ Magic prepared — awaiting ring";
+ ringStatus.textContent=casted?(analysis.ir.castSucceeded?"Ring sealed — spell activated":"⚠ Ring sealed — unstable magic"):analysis.pendingRing?"Ring open — connect endpoints":"Magic prepared — awaiting ring";
  ringStatus.dataset.sealed=String(casted);
  renderResult();inspect();
 }
@@ -201,7 +201,7 @@ function showSaved(){
  for(const spell of entries){const item=make("div","magic-book-entry");item.append(make("span","",spell.emoji+" "+spell.title),make("small","","Power "+spell.power));book.append(item);}
 }
 function displayLesson(id){selected=id;const s=SYMBOLS.find(g=>g.id===id);if(!s)return;document.querySelectorAll(".magic-lesson").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.glyph===id)));$("lesson-name").textContent=s.emoji+" "+s.name;$("lesson-role").textContent=s.role==="sigil"?"Central sigil":"Modifier sign";$("lesson-steps").textContent=s.tip+" "+s.paths.length+" pen stroke"+(s.paths.length===1?"":"s")+".";
-$("lesson-source").hidden=!s.source;$("lesson-source").href=s.source||"#lessons";$("lesson-source").textContent=s.source?"Source: Sigils / Signs Explained ↗":"";
+$("lesson-source").hidden=!s.source;$("lesson-source").href=s.source||"#lessons";$("lesson-source").textContent=s.source?"Source: Sigils / Signs Explained":"";
 $("lesson-credit").textContent=s.experimental?"Original experimental modifier for this web prototype; not a canonical manga sign.":s.credit?"Reference illustration: "+s.credit+" · Independent Witch Hat Atelier Wiki":"Interactive sign study based on the Independent Witch Hat Atelier Wiki";debugPaint()}
 function showLessons(){const out=$("magic-lessons-grid");for(const s of SYMBOLS){const b=make("button","magic-lesson");b.type="button";b.dataset.glyph=s.id;b.dataset.lessonLevel=s.experimental?"advanced":s.role==="sign"&&s.id!=="columns"?"intermediate":"beginner";b.setAttribute("aria-pressed","false");const art=make("span","magic-lesson-art");if(s.referenceImage){const image=make("img","magic-reference-sigil");image.src=s.referenceImage;image.loading="lazy";image.alt="Reference drawing of the "+s.name+" sigil";image.onerror=()=>{image.replaceWith(symbolSvg(s))};art.append(image)}else art.append(symbolSvg(s));const copy=make("span","magic-lesson-copy");copy.append(make("span","magic-lesson-role",s.experimental?"Experimental sign":s.role==="sigil"?"Elemental sigil":"Directional / modifier sign"),make("strong","",s.emoji+" "+s.name),make("small","",s.tip));b.append(art,copy);b.addEventListener("click",()=>displayLesson(s.id));out.append(b)}}
 function renderTraceProgress(){
@@ -209,9 +209,9 @@ function renderTraceProgress(){
  if(!traceMode||!traceTemplate.length){label.hidden=true;label.textContent="";return;}
  label.hidden=false;
  const n=strokes.length,total=traceTemplate.length;
- label.textContent=casted?"✦ Your traced seal has been cast.":n<total?
-   "✎ Guided tracing · stroke "+(n+1)+" of "+total+" · follow the golden path":
-   "✧ Outline complete · connect the open ring's endpoints to cast";
+ label.textContent=casted?"Your traced seal has been cast.":n<total?
+   "Guided tracing: stroke "+(n+1)+" of "+total+", follow the golden path":
+   "Outline complete: connect the open ring's endpoints to cast";
 }
 function loadExample(recipe,{trace=false,scroll=false}={}){
  const ids=Array.isArray(recipe)?recipe:recipe.ids;
@@ -227,7 +227,7 @@ function loadExample(recipe,{trace=false,scroll=false}={}){
  casted=false;linkMode=false;$("magic-link-pen").setAttribute("aria-pressed","false");
  refresh();renderTraceProgress();draw();
  status.textContent=trace?
-   "✎ Trace the full "+ids.map(id=>SYMBOLS.find(x=>x.id===id)?.name||id).join(" + ")+" seal. Finish with the outer ring, then connect its gap to cast.":
+   "Trace the full "+ids.map(id=>SYMBOLS.find(x=>x.id===id)?.name||id).join(" + ")+" seal. Finish with the outer ring, then connect its gap to cast.":
    "Prepared example loaded"+(nested?" with "+nested+" inner rings":"")+". Join its two glowing outer-ring endpoints to cast.";
  if(scroll)$("workbench").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
 }
@@ -241,7 +241,7 @@ function tryYourOwn(){
  $("magic-trace").setAttribute("aria-pressed","false");$("magic-trace").disabled=true;
  $("magic-rotation").disabled=true;
  refresh();renderTraceProgress();draw();
- status.textContent="✦ Freeform workshop: create any supported combination, experiment with sign placement, then close the outermost ring to cast. Turn Guides back on if needed.";
+ status.textContent="Freeform workshop: create any supported combination, experiment with sign placement, then close the outermost ring to cast. Turn Guides back on if needed.";
  $("workbench").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
 }
 function showRecipes(){
@@ -250,11 +250,11 @@ function showRecipes(){
  for(const r of visible){
   const b=make("button","magic-recipe");b.type="button";
   b.append(make("span","magic-recipe-icon",r.emoji),make("span","magic-recipe-title",r.label),make("small","",r.ids.map(id=>SYMBOLS.find(s=>s.id===id)?.name||id).join(" + ")));
-  if(r.nested||r.rotate||r.spatial){const flags=make("span","magic-recipe-flags",(r.nested?"◎ "+r.nested+" inner ring(s) ":"")+(r.rotate?"↻ "+r.rotate+"° ":"")+(r.spatial?.link?"↗ Directed link":r.spatial?.contain?"⊙ Enclosed sign":""));b.append(flags);}
+  if(r.nested||r.rotate||r.spatial){const flags=make("span","magic-recipe-flags",(r.nested?""+r.nested+" inner ring(s) ":"")+(r.rotate?""+r.rotate+"° ":"")+(r.spatial?.link?"Directed link":r.spatial?.contain?"Enclosed sign":""));b.append(flags);}
   b.addEventListener("click",()=>{loadExample(r,{trace:true,scroll:true});document.querySelectorAll(".magic-recipe").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});out.append(b);
  }
  const custom=make("button","magic-recipe magic-recipe-custom");custom.type="button";
- custom.append(make("span","magic-recipe-icon","✧"),make("span","magic-recipe-title","Try your own"),make("small","","Blank parchment · no template · experiment freely"));
+ custom.append(make("span","magic-recipe-icon","✧"),make("span","magic-recipe-title","Try your own"),make("small","","Blank parchment, no template"));
  custom.addEventListener("click",tryYourOwn);out.append(custom);
  const t=TIERS.find(x=>x.id===selectedTier);
  $("magic-tier-description").textContent=t.description+" · "+visible.length+" guided recipes.";
@@ -279,7 +279,7 @@ $("magic-clear").addEventListener("click",()=>{strokes=[];casted=false;recipeDir
 $("magic-link-pen").addEventListener("click",()=>{
  if(casted){status.textContent="Undo the sealing stroke before connecting signs.";return;}
  linkMode=!linkMode;$("magic-link-pen").setAttribute("aria-pressed",String(linkMode));
- status.textContent=linkMode?"↗ Link pen active: drag a straight line from the center of one sign to another. It resets after one stroke.":"Link pen off. Continue drawing sigils and signs.";
+ status.textContent=linkMode?"Link pen active: drag a straight line from the center of one sign to another. It resets after one stroke.":"Link pen off. Continue drawing sigils and signs.";
 });
 $("magic-focus-ring").addEventListener("click",()=>{
  if(casted){status.textContent="Undo the sealing stroke before changing a completed spell.";return;}
@@ -288,14 +288,14 @@ $("magic-focus-ring").addEventListener("click",()=>{
  const radius=count===0?.185:.115;
  strokes.push(Array.from({length:97},(_,i)=>({x:.5+radius*Math.cos(i*Math.PI*2/96),y:.5+radius*Math.sin(i*Math.PI*2/96),t:performance.now()+i*5})));
  recipeDirty=true;$("magic-rotation").disabled=true;refresh();draw();
- status.textContent="◎ Inner focus ring added. It won't cast until you close the OUTER ring.";
+ status.textContent="Inner focus ring added. It won't cast until you close the OUTER ring.";
 });
 $("magic-rotation").addEventListener("change",e=>{
  if(!currentRecipe||recipeDirty){status.textContent="Load a fresh recipe to preview a rotated modifier.";return;}
  const angle=Number(e.target.value)||0;
  const next={...currentRecipe,rotate:angle};
  loadExample(next,{trace:traceMode});
- status.textContent="↻ Example sign rotated "+angle+"°. Draw the missing outer-ring stroke to test its direction.";
+ status.textContent="Example sign rotated "+angle+"°. Draw the missing outer-ring stroke to test its direction.";
 });
 function saveGlyphPng(){
  if(!strokes.length){
@@ -309,7 +309,7 @@ function saveGlyphPng(){
  // Export only the user's ink. Never bake lesson guides or debugger overlays into the image.
  context.clearRect(0,0,exportSize,exportSize);
  context.lineCap="round";context.lineJoin="round";
- context.shadowBlur=13;context.shadowColor="#ebaf3675";
+ context.shadowBlur=0;context.shadowColor="#ebaf3675";
  for(const stroke of strokes){
   poly(context,stroke,exportSize,exportSize,
    stroke.intent==="connector"?"#81cfe9":"#f1c980",8);
@@ -325,7 +325,7 @@ function saveGlyphPng(){
   anchor.style.display="none";document.body.appendChild(anchor);
   anchor.click();anchor.remove();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
-  status.textContent="✦ PNG exported (1600 × 1600, transparent background).";
+  status.textContent="PNG exported (1600 × 1600, transparent background).";
  };
  if(canvas.toBlob)canvas.toBlob(trigger,"image/png");
  else{
@@ -333,7 +333,7 @@ function saveGlyphPng(){
    const data=canvas.toDataURL("image/png");
    const anchor=document.createElement("a");
    anchor.href=data;anchor.download=filename;anchor.click();
-   status.textContent="✦ PNG exported.";
+   status.textContent="PNG exported.";
   }catch(error){status.textContent="PNG export failed in this browser.";}
  }
 }

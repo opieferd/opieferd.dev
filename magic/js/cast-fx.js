@@ -21,7 +21,7 @@ export function createCastEffects(){
  const ringA=document.createElement("span");ringA.className="magic-seal-fx-ring magic-seal-fx-ring-a";
  const ringB=document.createElement("span");ringB.className="magic-seal-fx-ring magic-seal-fx-ring-b";
  const sparks=document.createElement("span");sparks.className="magic-seal-fx-sparks";
- const title=document.createElement("span");title.className="magic-seal-fx-title";title.textContent="✦ SPELL CAST ✦";
+ const title=document.createElement("span");title.className="magic-seal-fx-title";title.textContent="SPELL CAST";
  const dots=Array.from({length:16},(_,i)=>{
   const node=document.createElement("i");node.className="magic-seal-fx-spark";node.style.setProperty("--spark-delay",((i%4)*32)+"ms");sparks.appendChild(node);return node;
  });
@@ -34,7 +34,7 @@ export function createCastEffects(){
  function syncButton(button){
   if(!button)return;
   button.setAttribute("aria-pressed",String(soundOn));
-  button.textContent=soundOn?"🔊 Sound on":"🔇 Sound off";
+  button.textContent=soundOn?"Sound on":"Sound off";
   button.setAttribute("aria-label",soundOn?"Mute casting sound":"Enable casting sound");
  }
  function updateSparks(center,radius,power){
@@ -59,7 +59,7 @@ export function createCastEffects(){
   seal.style.setProperty("--cast-x",(center.x*100).toFixed(2)+"%");
   seal.style.setProperty("--cast-y",(center.y*100).toFixed(2)+"%");
   seal.style.setProperty("--cast-size",(2*radius*100).toFixed(2)+"%");
-  title.textContent=mode==="lost-control"?"⚡ MAGIC UNBOUND ⚡":miscast?"✕ MISCAST ✕":"✦ SPELL CAST ✦";
+  title.textContent=mode==="lost-control"?"⚡ MAGIC UNBOUND ⚡":miscast?"✕ MISCAST ✕":"SPELL CAST";
   updateSparks(center,radius,Number(power)||50);
   page.classList.remove("is-active","is-miscast");
   seal.classList.remove("is-active","is-miscast");

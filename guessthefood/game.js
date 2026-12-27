@@ -237,6 +237,7 @@ function finishRound(won) {
     $("#skip-button").disabled = true;
     $("#continue-button").classList.remove("hidden");
     $("#new-game-button").classList.remove("hidden");
+    $("#continue-button").focus();
     $("#round-status").textContent = won ? "Round complete" : "Better luck next time";
 }
 
@@ -274,6 +275,7 @@ document.querySelectorAll("[data-mode]").forEach((button) => {
         $("#mode-label").textContent = `${state.mode} mode`;
         $("#setup-card").classList.add("hidden");
         $("#game-card").classList.remove("hidden");
+        document.body.classList.add("playing");
         startRound();
     });
 });
@@ -283,4 +285,5 @@ $("#continue-button").addEventListener("click", startRound);
 $("#new-game-button").addEventListener("click", () => {
     $("#game-card").classList.add("hidden");
     $("#setup-card").classList.remove("hidden");
+    document.body.classList.remove("playing");
 });
