@@ -9,9 +9,10 @@
   --subtle: #b0b1b6;
   --rule: #2c2e32;
   --heading: "Instrument Sans", var(--sans);
-  scroll-behavior: smooth;
   scroll-padding-top: 2rem;
 }
+/* Enter deep links instantly while the processor loads. */
+:root:focus-within:not(:has(:target:focus)) { scroll-behavior: smooth; }
 *, *::before, *::after { box-sizing: border-box; }
 body, h1, h2, h3, p { margin: 0; }
 body { color: var(--paper); font-size: 1.1rem; line-height: 1.5; }
@@ -105,6 +106,19 @@ h1 span { color: var(--accent); }
   mask-image: radial-gradient(ellipse closest-side, black 38%, transparent);
 }
 .hardware img { display: block; height: auto; width: 100%; animation: arrive 360ms var(--ease-out); }
+.hardware canvas { display: none; }
+.scroll-stage.animated::after { content: ""; display: block; height: clamp(250px, 44svh, 460px); }
+.animated main { position: sticky; top: 0; }
+.animated main :is(section[id], .project, .contact-details a, button, input) { scroll-margin-top: var(--anchor-shift, 0px); }
+.animated .hardware canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: var(--render, 0);
+}
+.animated .hardware img { opacity: calc(1 - var(--render, 0)); }
 h2 { font-size: clamp(1.7rem, 2.5vw, 2.15rem); line-height: 1.2; letter-spacing: -.045em; font-weight: 580; }
 .work { padding: 0 0 clamp(3rem, 6vw, 5rem); }
 .work h2 { margin-bottom: 1.6rem; }

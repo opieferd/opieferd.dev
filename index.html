@@ -29,7 +29,7 @@
   <link rel="icon" type="image/png" href="https://opieferd.dev/favicon.png">
   <link rel="preload" href="assets/fonts/instrument-sans.woff2?v=ad05efe" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="watch/identity.css?v=ad05efe">
-  <link rel="stylesheet" href="portfolio.css?v=ed171204">
+  <link rel="stylesheet" href="portfolio.css?v=processor1">
 </head>
 <body id="top">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -67,6 +67,7 @@
       </nav>
     </header>
 
+  <div class="scroll-stage">
     <main id="main-content" tabindex="-1">
       <section class="intro" aria-labelledby="hero-title">
         <div class="intro-copy">
@@ -81,6 +82,7 @@
           </div>
         </div>
         <div class="hardware">
+          <canvas aria-hidden="true"></canvas>
           <img src="assets/silicon.webp?v=ad05efe" alt="" width="1240" height="1054" fetchpriority="high">
         </div>
       </section>
@@ -144,6 +146,7 @@
         </div>
       </section>
     </main>
+  </div>
 
     <footer class="site-footer">
       <span>© 2026 opieferd</span>
@@ -157,6 +160,7 @@
   </div>
   <script src="audioplayer.js?v=20261029-seek"></script>
   <script src="menu.js"></script>
+  <script type="module" src="processor.js"></script>
   <script src="home-2026.js?v=portfolio2"></script>
 </body>
 </html>
