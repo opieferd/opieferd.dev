@@ -1,6 +1,6 @@
 @font-face {
   font-family: "Instrument Sans";
-  src: url("assets/fonts/instrument-sans.woff2") format("woff2");
+  src: url("assets/fonts/instrument-sans.woff2?v=ad05efe") format("woff2");
   font-weight: 400 700;
   font-display: swap;
 }
