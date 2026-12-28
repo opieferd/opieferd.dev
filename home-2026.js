@@ -1,35 +1,13 @@
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const revealTargets = document.querySelectorAll('.editorial-card, .project-card, .connect-section');
-if ('IntersectionObserver' in window && !reducedMotion) {
-  document.documentElement.classList.add('has-motion');
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.08 });
-  revealTargets.forEach((target) => observer.observe(target));
+// Keep the preview on the last project when the pointer moves across to it.
+// The links and their images remain usable without scripting.
+const projects = document.querySelectorAll('.project');
+function showProject(project) {
+  for (const link of projects) link.classList.toggle('is-current', link === project);
 }
-
-const progress = document.createElement('div');
-progress.className = 'page-progress';
-progress.setAttribute('aria-hidden', 'true');
-document.body.appendChild(progress);
-let progressScheduled = false;
-function updateProgress() {
-  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-  progress.style.transform = `scaleX(${scrollable > 0 ? window.scrollY / scrollable : 0})`;
-  progressScheduled = false;
+for (const project of projects) {
+  project.addEventListener('pointerenter', () => showProject(project));
+  project.addEventListener('focus', () => showProject(project));
 }
-window.addEventListener('scroll', () => {
-  if (!progressScheduled) {
-    progressScheduled = true;
-    requestAnimationFrame(updateProgress);
-  }
-}, { passive: true });
-updateProgress();
 
 const konami = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
 let keys = [];
