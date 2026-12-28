@@ -27,12 +27,9 @@
   <meta name="description" content="Opieferd is a developer working on web apps, games, and hardware projects.">
   <title>opieferd — Developer</title>
   <link rel="icon" type="image/png" href="https://opieferd.dev/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,60,400;1,60,400&amp;display=swap">
+  <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="watch/identity.css">
-  <link rel="stylesheet" href="portfolio.css">
+  <link rel="stylesheet" href="portfolio.css?v=2">
 </head>
 <body id="top">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -43,7 +40,7 @@
   </svg>
   <div class="container">
     <header class="topbar">
-      <a class="wordmark" href="./" aria-label="opieferd home"><span class="wordmark-symbol"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 1v22M1 12h22M4 4l16 16M4 20 20 4"/></svg></span> opieferd</a>
+      <a class="wordmark" href="./" aria-label="opieferd home"><svg class="wordmark-symbol" width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="11.5" stroke="currentColor" stroke-width="8" stroke-dasharray="33.25 2.88" transform="rotate(-38 16 16)"/></svg> opieferd</a>
       <nav class="desktop-nav" aria-label="Primary navigation">
         <a href="#work">Work</a><a href="#about">About</a><a href="#connect">Contact</a>
       </nav>
@@ -73,42 +70,44 @@
     <main id="main-content" tabindex="-1">
       <section class="intro" aria-labelledby="hero-title">
         <div class="intro-copy">
-          <h1 id="hero-title">Hi, I’m <em>opieferd</em><span>.</span></h1>
-          <p>I’m a high school senior who builds web apps, games, and electronics projects.</p>
+          <h1 id="hero-title">Hi, I’m opieferd<span>.</span></h1>
+          <p>I build web apps, games, and hardware projects.</p>
           <div class="intro-links">
             <a href="mailto:me@opieferd.dev">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
-              me@opieferd.dev
+              Get in touch
             </a>
-            <a href="https://github.com/opieferd" target="_blank" rel="noopener noreferrer">GitHub <svg class="link-arrow" aria-hidden="true"><use href="#arrow-out"/></svg></a>
+            <a href="https://github.com/opieferd" target="_blank" rel="noopener noreferrer"><svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.49-2.7-.95-2.7-.95-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.71 1.23 1.87.87 2.33.67.07-.52.28-.87.51-1.08-1.78-.2-3.65-.89-3.65-3.96 0-.87.32-1.59.83-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.7 7.7 0 0 1 8 3.85c.68 0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.66 3.95.29.25.55.74.55 1.5v2.19c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>GitHub <svg class="link-arrow" aria-hidden="true"><use href="#arrow-out"/></svg></a>
           </div>
         </div>
-        <img class="processor" src="assets/processor.svg" alt="" width="664" height="386" fetchpriority="high">
+        <div class="hardware">
+          <img src="assets/silicon.webp" alt="" width="1240" height="1054" fetchpriority="high">
+        </div>
       </section>
 
       <section class="work" id="work" aria-labelledby="work-title">
         <h2 id="work-title">Selected work</h2>
         <div class="projects">
-          <a class="project is-current" href="watch/">
+          <a class="project featured" href="watch/">
             <div class="project-copy">
-              <h3>OPwatch <svg class="link-arrow" aria-hidden="true"><use href="#arrow-out"/></svg></h3>
+              <h3><img src="watch/mark.svg" width="33" height="33" alt="">OPwatch <svg class="link-arrow" aria-hidden="true"><use href="#arrow-out"/></svg></h3>
               <p>Browse movies, TV shows, and anime. Save a watchlist and pick up where you left off.</p>
             </div>
-            <img src="assets/projects/opwatch.jpg" width="1280" height="800" alt="">
+            <div class="project-screen"><img src="assets/projects/opwatch.jpg" width="1280" height="800" alt=""></div>
           </a>
           <a class="project" id="web-games" href="magic/">
             <div class="project-copy">
               <h3>Glyph Atelier <svg class="link-arrow" aria-hidden="true"><use href="#arrow-out"/></svg></h3>
               <p>Draw symbols on a canvas and combine them into spells using shape recognition.</p>
             </div>
-            <img src="assets/projects/glyph.jpg" width="1280" height="800" alt="">
+            <div class="project-screen"><img src="assets/projects/glyph.jpg" width="1280" height="800" alt=""></div>
           </a>
           <a class="project" href="guessthefood/">
             <div class="project-copy">
               <h3>Guess the Food <svg class="link-arrow" aria-hidden="true"><use href="#arrow-out"/></svg></h3>
               <p>Identify a food from a Wikipedia excerpt with its name blanked out.</p>
             </div>
-            <img src="assets/projects/food.jpg" width="1280" height="800" alt="">
+            <div class="project-screen"><img src="assets/projects/food.jpg" width="1280" height="800" alt=""></div>
           </a>
         </div>
       </section>
@@ -118,7 +117,7 @@
         <div class="bio">
           <img src="opiepfp2.jpg?v=20261101-1" alt="Opie’s profile picture" width="76" height="76" loading="lazy">
           <div>
-            <p>I’m 17 and planning to study computer engineering after high school. I work mostly in Python, JavaScript, and R.</p>
+            <p>I’m a 17-year-old high school senior planning to study computer engineering. I mostly use Python, JavaScript, and R.</p>
             <p>I’ve built Discord bots, made games in Roblox, and put together hardware projects. I also like cats and music.</p>
           </div>
         </div>
@@ -158,6 +157,6 @@
   </div>
   <script src="audioplayer.js?v=20261029-seek"></script>
   <script src="menu.js"></script>
-  <script src="home-2026.js?v=portfolio1"></script>
+  <script src="home-2026.js?v=portfolio2"></script>
 </body>
 </html>

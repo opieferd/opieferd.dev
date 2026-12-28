@@ -1,14 +1,3 @@
-// Keep the preview on the last project when the pointer moves across to it.
-// The links and their images remain usable without scripting.
-const projects = document.querySelectorAll('.project');
-function showProject(project) {
-  for (const link of projects) link.classList.toggle('is-current', link === project);
-}
-for (const project of projects) {
-  project.addEventListener('pointerenter', () => showProject(project));
-  project.addEventListener('focus', () => showProject(project));
-}
-
 const konami = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
 let keys = [];
 document.addEventListener('keydown', (event) => {
